@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#111827">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="POS ขายสินค้า">
+<title>POS ขายสินค้า</title>
+<script>(function(){try{var t=localStorage.getItem("pos_theme_pref");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f1f4f9;--text:#1e2430;--muted:#6b7280;--card-bg:#ffffff;--card-border:#eef1f6;
+  --shadow:0 1px 2px rgba(16,24,40,.04),0 8px 20px -6px rgba(16,24,40,.08);
+  --shadow-sm:0 1px 3px rgba(16,24,40,.06);
+  --brand:#0f172a;--brand2:#1e293b;
+  --accent:#059669;--accent2:#10b981;--accent-soft:#ecfdf5;
+  --blue:#2563eb;--blue-soft:#eff6ff;
+  --orange:#ea580c;--orange-soft:#fff7ed;
+  --red:#dc2626;--red-soft:#fef2f2;
+  --input-bg:#f8fafc;--input-border:#e2e8f0;--field-text:#0f172a;
+  --chip-bg:#f1f5f9;--chip-text:#0f172a;
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0a0e14;--text:#e7eaf0;--muted:#8b95a7;--card-bg:#131a24;--card-border:#1f2937;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 24px -8px rgba(0,0,0,.55);
+  --shadow-sm:0 1px 3px rgba(0,0,0,.4);
+  --brand:#0b1220;--brand2:#111827;
+  --accent:#10b981;--accent2:#34d399;--accent-soft:#0d2b22;
+  --blue:#3b82f6;--blue-soft:#0f1f38;
+  --orange:#f97316;--orange-soft:#2b1a0d;
+  --red:#f87171;--red-soft:#2a1416;
+  --input-bg:#0e141d;--input-border:#263041;--field-text:#e7eaf0;
+  --chip-bg:#1a2230;--chip-text:#e7eaf0;
+}}
+:root[data-theme="dark"]{
+  --bg:#0a0e14;--text:#e7eaf0;--muted:#8b95a7;--card-bg:#131a24;--card-border:#1f2937;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 24px -8px rgba(0,0,0,.55);
+  --shadow-sm:0 1px 3px rgba(0,0,0,.4);
+  --brand:#0b1220;--brand2:#111827;
+  --accent:#10b981;--accent2:#34d399;--accent-soft:#0d2b22;
+  --blue:#3b82f6;--blue-soft:#0f1f38;
+  --orange:#f97316;--orange-soft:#2b1a0d;
+  --red:#f87171;--red-soft:#2a1416;
+  --input-bg:#0e141d;--input-border:#263041;--field-text:#e7eaf0;
+  --chip-bg:#1a2230;--chip-text:#e7eaf0;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Kanit","Noto Sans Thai",Arial,sans-serif;background:var(--bg);color:var(--text);transition:background .2s,color .2s}
+.container{max-width:1100px;margin:auto;padding:12px}
+
+header{position:relative;overflow:hidden;background:linear-gradient(135deg,var(--brand) 0%,var(--brand2) 65%,#0d3b32 130%);color:#fff;border-radius:18px;padding:18px 20px;margin-bottom:12px;box-shadow:var(--shadow)}
+header::after{content:"";position:absolute;top:-40px;right:-40px;width:140px;height:140px;background:radial-gradient(circle,rgba(16,185,129,.35),transparent 70%);pointer-events:none}
+header h1{margin:0 0 3px;font-size:22px;font-weight:800;letter-spacing:.2px;display:flex;align-items:center;gap:8px}
+header p{margin:0;color:#cbd5e1;font-size:13px;font-weight:500}
+#saveState{display:inline-flex;align-items:center;gap:5px;margin-top:6px;font-size:11px;color:#a7f3d0;background:rgba(16,185,129,.12);padding:3px 9px;border-radius:999px;width:fit-content}
+
+.card{background:var(--card-bg);border:1px solid var(--card-border);border-radius:16px;padding:14px 14px 16px;margin-bottom:12px;box-shadow:var(--shadow-sm);transition:box-shadow .2s}
+h2{font-size:15px;margin:0 0 10px;font-weight:700;display:flex;align-items:center;gap:8px;color:var(--text)}
+h2 .step-num{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:7px;background:var(--accent);color:#fff;font-size:12px;font-weight:800;flex:none}
+
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:8px}
+.grid:last-child{margin-bottom:0}
+
+button{border:0;border-radius:11px;padding:10px 6px;font-size:14px;font-weight:600;cursor:pointer;background:var(--chip-bg);color:var(--chip-text);min-height:42px;transition:transform .12s ease,filter .12s ease,box-shadow .12s ease;font-family:inherit}
+button:active{transform:scale(0.96)}
+button:hover{filter:brightness(1.04)}
+.product.selected,.pay.selected{background:var(--brand2);color:#fff;box-shadow:0 4px 12px -2px rgba(15,23,42,.4)}
+
+.promo{background:var(--orange-soft);border:2px solid #fdba74;flex-direction:column;display:flex;align-items:center;justify-content:center;gap:1px;line-height:1.1;color:var(--chip-text)}
+.promo b{font-size:15px}
+.promo.selected{background:var(--orange);border-color:var(--orange);color:#fff;box-shadow:0 4px 12px -2px rgba(234,88,12,.5)}
+
+.prices{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.price.selected{background:var(--blue);color:#fff;box-shadow:0 4px 12px -2px rgba(37,99,235,.5)}
+
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+
+.pay-quick{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px}
+.pay-quick button{padding:11px 8px;min-height:46px;background:var(--input-bg);border:1.5px solid var(--input-border)}
+.pay-quick button.selected{background:var(--brand2);color:#fff;border-color:var(--brand2)}
+@media(max-width:600px){.pay-quick{grid-template-columns:1fr 1fr 1fr}}
+
+label{font-weight:600;display:block;margin-bottom:4px;font-size:12.5px;color:var(--muted)}
+input,select{width:100%;padding:10px 11px;border:1.5px solid var(--input-border);border-radius:11px;font-size:15px;background:var(--input-bg);color:var(--field-text);font-family:inherit;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+
+.save{width:100%;background:linear-gradient(135deg,var(--accent) 0%,var(--accent2) 100%);color:#fff;font-size:17px;font-weight:700;margin-top:8px;min-height:auto;padding:15px;box-shadow:0 6px 16px -4px rgba(16,185,129,.5);letter-spacing:.2px}
+.save:disabled{background:#cbd5e1;box-shadow:none;cursor:not-allowed;color:#94a3b8}
+:root[data-theme="dark"] .save:disabled{background:#2a3140;color:#5b6472}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .save:disabled{background:#2a3140;color:#5b6472}}
+
+.status{text-align:center;margin-top:8px;font-weight:700;min-height:20px;font-size:13.5px}
+
+.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.box{padding:11px 10px;border-radius:12px;background:var(--input-bg);color:var(--text);font-size:12.5px;font-weight:500;border:1px solid var(--card-border)}
+.box strong{display:block;font-size:18px;margin-top:3px;font-weight:800}
+
+.table-wrap{overflow:auto;border-radius:10px}
+table{width:100%;border-collapse:collapse}
+th,td{padding:9px 7px;border-bottom:1px solid var(--card-border);text-align:left;white-space:nowrap;font-size:13.5px}
+th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.3px}
+
+.row-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.actions{display:flex;gap:6px;flex-wrap:wrap}
+.clear{background:var(--red-soft);color:var(--red);padding:8px 12px;font-size:12.5px;min-height:auto;font-weight:600}
+
+.empty{text-align:center;color:var(--muted);padding:18px;font-size:13.5px}
+.hint{font-size:11.5px;color:var(--muted);margin-top:5px}
+
+.bill-table{width:100%;border-collapse:collapse}
+.bill-table th,.bill-table td{padding:8px 6px;border-bottom:1px solid var(--card-border);text-align:left}
+.bill-remove{padding:5px 8px;font-size:11.5px;min-height:auto;background:var(--red-soft);color:var(--red);border-radius:7px;font-weight:600}
+.bill-total-row{font-weight:800;background:var(--input-bg);color:var(--text)}
+
+::selection{background:var(--accent-soft);color:var(--accent)}
+::-webkit-scrollbar{height:8px;width:8px}
+::-webkit-scrollbar-thumb{background:var(--card-border);border-radius:8px}
+
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.tab-btn{background:var(--card-bg);border:1.5px solid var(--card-border);border-radius:14px;padding:13px 8px;font-size:14.5px;font-weight:700;color:var(--muted);box-shadow:var(--shadow-sm);min-height:auto}
+.tab-btn.active{background:linear-gradient(135deg,var(--brand) 0%,var(--brand2) 100%);color:#fff;border-color:transparent;box-shadow:0 6px 16px -4px rgba(15,23,42,.4)}
+
+.promo-list{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+@media(min-width:520px){.promo-list{grid-template-columns:repeat(3,1fr)}}
+.promo-card{background:var(--orange-soft);border:2px solid #fdba74;border-radius:14px;padding:12px 12px;display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-height:64px;text-align:left}
+.promo-card-name{font-weight:700;font-size:14px;color:var(--chip-text);line-height:1.25}
+.promo-card-meta{font-size:13px;color:var(--orange);font-weight:800}
+
+.promo-manage-form{display:grid;grid-template-columns:1fr 90px 90px;gap:6px;align-items:end;margin-bottom:12px}
+.promo-manage-form button{grid-column:1/-1}
+@media(min-width:480px){.promo-manage-form button{grid-column:auto}}
+@media(max-width:480px){.promo-manage-form{grid-template-columns:1fr 1fr}}
+
+.modal-overlay{position:fixed;inset:0;background:rgba(9,12,18,.55);z-index:2000;display:none;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(2px)}
+.modal-panel{background:var(--card-bg);border-radius:18px;padding:16px;width:min(480px,100%);max-height:88vh;overflow-y:auto;box-shadow:0 20px 50px -12px rgba(0,0,0,.4)}
+.settings-section{padding:14px 0;border-top:1px solid var(--card-border)}
+.settings-section:first-of-type{border-top:0;padding-top:4px}
+.settings-section>label{font-size:13px;margin-bottom:8px}
+.theme-toggle{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.theme-btn{background:var(--input-bg);border:1.5px solid var(--input-border);border-radius:11px;padding:10px 4px;font-size:12.5px;font-weight:600;color:var(--text);min-height:auto}
+.theme-btn.selected{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;border-color:transparent}
+
+@media(max-width:600px){
+  .grid{grid-template-columns:repeat(4,1fr)}
+  .prices{grid-template-columns:repeat(5,1fr)}
+  .fields{grid-template-columns:1fr}
+  .summary{grid-template-columns:1fr}
+  .container{padding:8px}
+  header h1{font-size:20px}
+  button{padding:12px 6px;font-size:14px}
+}
+
+/* Modern responsive finishing */
+.card{backdrop-filter:saturate(1.05)}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media(max-width:420px){.container{padding:7px}.card{padding:12px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.prices{grid-template-columns:repeat(3,minmax(0,1fr))}.tabs{position:sticky;top:0;z-index:20;background:var(--bg);padding:5px 0}.summary{grid-template-columns:1fr 1fr}.summary .box:last-child{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<div class="container">
+<div id="loginGate" style="position:fixed;inset:0;background:var(--bg);z-index:9999;display:flex;align-items:center;justify-content:center;padding:15px">
+  <div class="card" style="width:min(440px,100%);margin:0;box-shadow:var(--shadow)">
+    <div style="width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:10px">🛒</div>
+    <h2 id="gateTitle" style="margin-bottom:6px;font-size:18px">🔐 เข้าสู่ระบบ</h2>
+    <div class="hint" id="gateHint" style="margin-bottom:10px">กำลังเตรียมระบบ...</div>
+
+    <div id="gateFieldsLogin" style="display:none">
+      <label for="loginPin">PIN ร้าน</label>
+      <input id="loginPin" type="password" inputmode="numeric" maxlength="12" autocomplete="current-password" placeholder="กรอก PIN ร้าน">
+      <button id="loginBtn" class="save" style="margin-top:10px">เข้าใช้งาน</button>
+    </div>
+
+    <div id="gateFieldsSetup" style="display:none">
+      <label for="setupPin1">ตั้ง PIN ใหม่สำหรับร้าน (อย่างน้อย 4 หลัก)</label>
+      <input id="setupPin1" type="password" inputmode="numeric" maxlength="12" placeholder="เช่น 1234">
+      <label for="setupPin2" style="margin-top:8px">ยืนยัน PIN อีกครั้ง</label>
+      <input id="setupPin2" type="password" inputmode="numeric" maxlength="12" placeholder="พิมพ์ซ้ำ">
+      <button id="setupBtn" class="save" style="margin-top:10px">ตั้งค่า PIN และเริ่มใช้งาน</button>
+    </div>
+
+    <div id="loginStatus" class="status"></div>
+  </div>
+</div>
+
+<header>
+<h1>🛒 POS ขายสินค้า</h1>
+<p id="date"></p><p id="saveState" style="margin-top:4px;font-size:11px;color:#cbd5e1">💾 กำลังเตรียมระบบ...</p>
+</header>
+
+<div class="card" style="padding:8px 12px">
+<div class="row-head">
+<span class="hint" style="margin:0">จัดการระบบ</span>
+<button type="button" class="clear" id="settingsBtn" style="background:var(--chip-bg);color:var(--chip-text)">⚙️ ตั้งค่า</button>
+</div>
+</div>
+
+<div class="tabs">
+<button type="button" class="tab-btn active" id="tabSale">🛒 ขายสินค้า</button>
+<button type="button" class="tab-btn" id="tabPromo">🏷️ โปรโมชั่น</button>
+</div>
+
+<div id="saleView">
+
+<div class="card">
+<h2><span class="step-num">1</span>เลือกสินค้า</h2>
+<div class="grid" id="products"></div>
+<div style="margin-top: 10px;">
+  <label for="customProduct">📝 หรือพิมพ์ชื่อสินค้าอื่นๆ</label>
+  <input id="customProduct" type="text" placeholder="ระบุชื่อสินค้าเอง...">
+</div>
+</div>
+
+<div class="card">
+<h2><span class="step-num">2</span>ปริมาณ / ราคา</h2>
+<div class="prices" id="gramButtons"></div>
+<div class="fields" style="margin-top:8px">
+<div>
+<label for="grams">⚖️ ปริมาณ</label>
+<input id="grams" type="number" min="0" step="0.01" placeholder="เช่น 10, 25">
+</div>
+<div>
+<label for="customPrice">💰 ราคาเอง</label>
+<input id="customPrice" type="number" min="0" step="1" placeholder="เช่น 75">
+</div>
+</div>
+<div class="hint">หรือเลือกราคาสำเร็จรูป</div>
+<div class="prices" id="prices" style="margin-top:6px"></div>
+</div>
+
+<div class="card">
+<h2><span class="step-num">3</span>รายการในบิล</h2>
+<div id="billItems" class="table-wrap"></div>
+<div class="summary" style="margin-top:8px">
+<div class="box">🧾 รายการ<strong id="billCount">0 รายการ</strong></div>
+<div class="box">💰 ยอดบิล<strong id="billTotal">0 ฿</strong></div>
+<div class="box">📦 ชิ้น<strong id="billProducts">0 ชิ้น</strong></div>
+</div>
+<button class="save" id="addItem" disabled style="background:var(--blue);box-shadow:0 6px 16px -4px rgba(37,99,235,.5);margin-top:10px">➕ เพิ่มรายการลงบิล</button>
+</div>
+
+<div class="card" id="paymentCard">
+<h2><span class="step-num">4</span>ชำระเงิน</h2>
+<div class="fields" style="margin-bottom:8px">
+<div>
+<label for="customerSelect">🪪 ลูกค้าเครดิต (ถ้ามี)</label>
+<select id="customerSelect"><option value="">-- จ่ายปกติ ไม่ใช้เครดิต --</option></select>
+</div>
+<div>
+<label for="newCustomerName">➕ เพิ่มลูกค้าใหม่</label>
+<div style="display:flex;gap:5px">
+<input id="newCustomerName" type="text" placeholder="ชื่อลูกค้า" style="flex:1">
+<button type="button" id="addCustomerBtn" style="min-height:auto;padding:9px 12px;background:#2563eb;color:#fff;white-space:nowrap">เพิ่ม</button>
+</div>
+</div>
+</div>
+<div class="pay-quick">
+<button type="button" id="cashFull">💵 เงินสดเต็ม</button>
+<button type="button" id="transferFull">📱 โอนเต็ม</button>
+<button type="button" id="creditFull">🪪 เครดิตเต็ม</button>
+</div>
+<div class="fields">
+<div><label for="cashAmount">💵 เงินสด</label><input id="cashAmount" type="number" min="0" step="1" value="0"></div>
+<div><label for="transferAmount">📱 โอน</label><input id="transferAmount" type="number" min="0" step="1" value="0"></div>
+</div>
+<div style="margin-bottom:8px">
+<label for="creditAmount">🪪 ลงเครดิต (ค้างชำระ)</label>
+<input id="creditAmount" type="number" min="0" step="1" value="0">
+</div>
+<div class="box" style="margin-top:8px">💳 สรุปชำระ<strong id="paymentStatus">กรอกยอดชำระ</strong></div>
+<button class="save" id="save" disabled>🧾 บันทึกบิลทั้งหมด</button>
+<div class="status" id="status"></div>
+</div>
+
+</div><!-- /saleView -->
+
+<div id="promoView" style="display:none">
+
+<div class="card">
+<h2 style="margin:0 0 10px">🏷️ โปรโมชั่น</h2>
+<div class="hint" style="margin:0 0 10px">กดรายการเพื่อเพิ่มลงบิลและไปหน้าชำระเงินทันที</div>
+<div class="promo-list" id="promoList"></div>
+</div>
+
+</div><!-- /promoView -->
+
+<div id="settingsModal" class="modal-overlay">
+<div class="modal-panel">
+<div class="row-head" style="margin-bottom:4px">
+<h2 style="margin:0">⚙️ ตั้งค่า</h2>
+<button type="button" class="clear" id="closeSettings">✖️ ปิด</button>
+</div>
+
+<div class="settings-section">
+<label>🎨 ธีมสีของแอป</label>
+<div class="theme-toggle">
+<button type="button" class="theme-btn" data-theme-choice="auto">🔄 ตามระบบ</button>
+<button type="button" class="theme-btn" data-theme-choice="light">☀️ สว่าง</button>
+<button type="button" class="theme-btn" data-theme-choice="dark">🌙 มืด</button>
+</div>
+</div>
+
+<div class="settings-section">
+<label>🔑 บัญชีร้านค้า</label>
+<div class="actions" style="gap:8px">
+<button class="clear" id="changePin" style="flex:1">🔑 เปลี่ยน PIN</button>
+<button class="clear" id="logout" style="flex:1">🚪 ออกจากระบบ</button>
+</div>
+</div>
+
+<div class="settings-section">
+<label>🏷️ จัดการโปรโมชั่น</label>
+<div class="promo-manage-form">
+<div><label for="promoProductInput">ชื่อสินค้า</label><input id="promoProductInput" type="text" placeholder="เช่น Banana daddy"></div>
+<div><label for="promoGramsInput">กรัม (ถ้ามี)</label><input id="promoGramsInput" type="number" min="0" step="0.01" placeholder="10"></div>
+<div><label for="promoPriceInput">ราคา</label><input id="promoPriceInput" type="number" min="0" step="1" placeholder="90"></div>
+<button type="button" id="addPromoBtn" style="background:var(--blue);color:#fff;font-weight:700">เพิ่มโปรโมชั่น</button>
+</div>
+<div class="hint" style="margin-bottom:8px">รายการโปรโมชั่นทั้งหมด (แก้ไข/ลบได้)</div>
+<div id="promoManageList" class="table-wrap"></div>
+</div>
+
+</div>
+</div>
+
+<!-- Supabase -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+/* Supabase data adapter: keeps the original Firestore-like interface while
+   storing records in one shared Supabase table. */
+const SUPABASE_URL = "https://YOUR_PROJECT_ID.supabase.co";
+const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+let sb = null;
+let db = null;
+const SHOP_ACTOR = "บัญชีร้าน (PIN ร้าน)";
+
+function initSupabase(){
+  const hint=document.getElementById("gateHint");
+  const status=document.getElementById("loginStatus");
+  if(!SUPABASE_URL.startsWith("https://") || SUPABASE_URL.includes("YOUR_PROJECT_ID") || SUPABASE_ANON_KEY.includes("YOUR_SUPABASE")){
+    if(hint)hint.textContent="ต้องใส่ Supabase Project URL และ anon key ก่อนใช้งาน";
+    if(status)status.textContent="⚙️ เปิดไฟล์แล้วใส่ค่าการเชื่อมต่อ Supabase ในส่วนตั้งค่าด้านบนของโค้ด";
+    return false;
+  }
+  if(!window.supabase?.createClient){
+    if(status)status.textContent="โหลด Supabase SDK ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ต";
+    return false;
+  }
+  try{
+    sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+    db=createSupabaseCompat(sb);
+    return true;
+  }catch(e){if(status)status.textContent="เชื่อมต่อ Supabase ไม่สำเร็จ: "+e.message;return false;}
+}
+function recordSnapshot(rows){
+  const docs=(rows||[]).map(r=>({id:r.record_id,data:()=>r.data||{}}));
+  return {docs,empty:docs.length===0,size:docs.length,forEach(fn){docs.forEach(fn);}};
+}
+function createSupabaseCompat(client){
+  const table="pos_records";
+  async function audit(action,collection,id,details={}){
+    try{await client.from("pos_audit_logs").insert({action,collection_name:collection,record_id:id||null,actor:SHOP_ACTOR,details,created_at:new Date().toISOString()});}catch(e){console.warn("Audit log write failed",e);}
+  }
+  function ref(collection,id){
+    return {
+      async get(){const {data,error}=await client.from(table).select("record_id,data,deleted_at").eq("collection_name",collection).eq("record_id",id).is("deleted_at",null).maybeSingle();if(error)throw error;return {exists:!!data,id,data:()=>data?.data||{}};},
+      async set(value){const row={collection_name:collection,record_id:id,data:value,deleted_at:null,updated_at:new Date().toISOString()};const {error}=await client.from(table).upsert(row,{onConflict:"collection_name,record_id"});if(error)throw error;await audit("create_or_replace",collection,id,{keys:Object.keys(value||{})});},
+      async update(value){const {data:old,error:readErr}=await client.from(table).select("data").eq("collection_name",collection).eq("record_id",id).is("deleted_at",null).maybeSingle();if(readErr)throw readErr;if(!old)throw new Error("ไม่พบข้อมูลที่ต้องการแก้ไข");const {error}=await client.from(table).update({data:{...(old.data||{}),...value},updated_at:new Date().toISOString()}).eq("collection_name",collection).eq("record_id",id).is("deleted_at",null);if(error)throw error;await audit("update",collection,id,{changed:Object.keys(value||{})});},
+      async delete(){const {error}=await client.from(table).update({deleted_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq("collection_name",collection).eq("record_id",id).is("deleted_at",null);if(error)throw error;await audit("soft_delete",collection,id,{});}
+    };
+  }
+  function collection(name,filters=[]){
+    const run=async()=>{const {data,error}=await client.from(table).select("record_id,data,deleted_at").eq("collection_name",name).is("deleted_at",null);if(error)throw error;return (data||[]).filter(row=>filters.every(([field,op,val])=>{const actual=field==="id"?row.record_id:(row.data||{})[field];if(op==="==")return actual==val;if(op==="!=")return actual!=val;if(op===">")return Number(actual)>Number(val);if(op===">=")return Number(actual)>=Number(val);if(op==="<")return Number(actual)<Number(val);if(op==="<=")return Number(actual)<=Number(val);return false;}));};
+    return {
+      doc(id){return ref(name,id);},
+      async add(value){const id=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));await ref(name,id).set(value);return {id};},
+      where(field,op,value){return collection(name,[...filters,[field,op,value]]);},
+      onSnapshot(next,error){let active=true,channel=null;const refresh=async()=>{try{const rows=await run();if(active)next(recordSnapshot(rows));}catch(e){if(active&&error)error(e);}};refresh();channel=client.channel("watch-"+name+"-"+Math.random().toString(36).slice(2)).on("postgres_changes",{event:"*",schema:"public",table},payload=>{if(payload.new?.collection_name===name||payload.old?.collection_name===name)refresh();}).subscribe();return ()=>{active=false;if(channel)client.removeChannel(channel);};}
+    };
+  }
+  return {
+    collection,
+    batch(){const ops=[];return {set(documentRef,value){ops.push(()=>documentRef.set(value));},delete(documentRef){ops.push(()=>documentRef.delete());},async commit(){for(const op of ops)await op();}};},
+    async log(action,details={}){await audit(action,"app",null,details);}
+  };
+}
+
+
+function makeIconDataUrl(size){
+  const canvas=document.createElement("canvas");canvas.width=size;canvas.height=size;
+  const ctx=canvas.getContext("2d");
+  ctx.fillStyle="#111827";ctx.fillRect(0,0,size,size);
+  ctx.font=(size*0.6)+"px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillText("🛒",size/2,size/2+size*0.05);
+  return canvas.toDataURL("image/png");
+}
+function setupPWA(){
+  try{
+    const icon192=makeIconDataUrl(192), icon512=makeIconDataUrl(512);
+    const linkIcon=document.createElement("link");linkIcon.rel="icon";linkIcon.href=icon192;document.head.appendChild(linkIcon);
+    const appleIcon=document.createElement("link");appleIcon.rel="apple-touch-icon";appleIcon.href=icon192;document.head.appendChild(appleIcon);
+    const manifest={name:"POS ขายสินค้า",short_name:"POS ขาย",start_url:".",display:"standalone",background_color:"#f4f6f8",theme_color:"#111827",icons:[{src:icon192,sizes:"192x192",type:"image/png"},{src:icon512,sizes:"512x512",type:"image/png"}]};
+    const blob=new Blob([JSON.stringify(manifest)],{type:"application/json"});
+    const manifestLink=document.createElement("link");manifestLink.rel="manifest";manifestLink.href=URL.createObjectURL(blob);document.head.appendChild(manifestLink);
+  }catch(e){}
+}
+setupPWA();
+
+const LOGIN_KEY="pos_auth_ok_v2";
+const DRAFT_KEY="pos_bill_draft_v1";
+
+function showApp(){
+  const gate=document.getElementById("loginGate");
+  if(gate)gate.style.display="none";
+}
+function setSaveState(msg){
+  const el=document.getElementById("saveState");
+  if(el)el.textContent=msg;
+}
+
+async function initAuthGate(){
+  if(!initSupabase())return;
+  if(localStorage.getItem(LOGIN_KEY)==="1"){
+    await db.log("session_resume",{method:"shop_pin"});
+    showApp();
+    startApp();
+    return;
+  }
+
+  document.getElementById("loginStatus").textContent="กำลังเชื่อมต่อฐานข้อมูล...";
+  let snap;
+  try{
+    snap = await db.collection("settings").doc("shop").get();
+  }catch(e){
+    document.getElementById("loginStatus").textContent="⚠️ เชื่อมต่อไม่สำเร็จ: "+e.message;
+    return;
+  }
+  document.getElementById("loginStatus").textContent="";
+
+  if(!snap.exists){
+    document.getElementById("gateTitle").textContent="🆕 ตั้งค่าร้านครั้งแรก";
+    document.getElementById("gateHint").textContent="กรุณาตั้ง PIN อย่างน้อย 4 หลัก";
+    document.getElementById("gateFieldsSetup").style.display="block";
+    document.getElementById("setupBtn").onclick=async ()=>{
+      const p1=document.getElementById("setupPin1").value.trim();
+      const p2=document.getElementById("setupPin2").value.trim();
+      if(!p1||p1.length<4){document.getElementById("loginStatus").textContent="กรุณากรอก PIN อย่างน้อย 4 หลัก";return;}
+      if(p1!==p2){document.getElementById("loginStatus").textContent="PIN ไม่ตรงกัน";return;}
+      try{
+        await db.collection("settings").doc("shop").set({pin:p1,updatedAt:new Date().toISOString()});
+        localStorage.setItem(LOGIN_KEY,"1");
+        await db.log("login",{method:"shop_pin",setup:true});
+        showApp();startApp();
+      }catch(e){document.getElementById("loginStatus").textContent="บันทึกไม่สำเร็จ: "+e.message;}
+    };
+  }else{
+    document.getElementById("gateTitle").textContent="🔐 เข้าสู่ระบบ";
+    document.getElementById("gateHint").textContent="กรุณากรอก PIN ของร้าน";
+    document.getElementById("gateFieldsLogin").style.display="block";
+    document.getElementById("loginBtn").onclick=async ()=>{
+      const pin=document.getElementById("loginPin").value.trim();
+      if(!pin){document.getElementById("loginStatus").textContent="กรุณากรอก PIN";return;}
+      document.getElementById("loginStatus").textContent="กำลังตรวจสอบ...";
+      try{
+        const fresh=await db.collection("settings").doc("shop").get();
+        if(fresh.exists && fresh.data().pin===pin){
+          localStorage.setItem(LOGIN_KEY,"1");
+          await db.log("login",{method:"shop_pin"});
+          showApp();startApp();
+        }else{
+          document.getElementById("loginStatus").textContent="❌ PIN ไม่ถูกต้อง";
+        }
+      }catch(e){document.getElementById("loginStatus").textContent="⚠️ ตรวจสอบไม่สำเร็จ: "+e.message;}
+    };
+  }
+}
+
+document.getElementById("changePin").onclick=async ()=>{
+  const cur=prompt("กรอก PIN ปัจจุบัน");
+  if(cur===null)return;
+  try{
+    const snap=await db.collection("settings").doc("shop").get();
+    if(!snap.exists||snap.data().pin!==cur){alert("PIN ไม่ถูกต้อง");return;}
+    const p1=prompt("ตั้ง PIN ใหม่ (อย่างน้อย 4 หลัก)");
+    if(!p1||p1.length<4){alert("PIN ต้องมีอย่างน้อย 4 หลัก");return;}
+    const p2=prompt("ยืนยัน PIN ใหม่");
+    if(p1!==p2){alert("PIN ไม่ตรงกัน");return;}
+    await db.collection("settings").doc("shop").set({pin:p1,updatedAt:new Date().toISOString()});
+    alert("✅ เปลี่ยน PIN สำเร็จ");
+  }catch(e){alert("เปลี่ยน PIN ไม่สำเร็จ: "+e.message);}
+};
+
+document.getElementById("logout").onclick=async ()=>{
+  if(confirm("ต้องการออกจากระบบหรือไม่?")){
+    try{await db.log("logout",{method:"manual"});}catch(e){}
+    localStorage.removeItem(LOGIN_KEY);
+    location.reload();
+  }
+};
+
+const products=["Banana daddy","ct","Top cherry","AK 47","OKC","BK","SPB","OG K","Dirty sugar","ใบทริม","กระดาษโรล","ไฟแช็ค","Toppuff","ไกด์เซอร์","น้ำยาล้างบ้อง","Go-Gurt"];
+const prices=[20,30,40,50,60,100,120,150,200];
+
+let selectedProduct="",selectedPrice=0;
+let billItems=[];
+let cashAmount=0,transferAmount=0,creditAmount=0;
+let customers=[],customersUnsub=null,pendingDraftCustomerId="";
+
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function dateKey(d=new Date()){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+const today=dateKey();
+
+document.getElementById("date").textContent=new Date().toLocaleDateString("th-TH",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
+
+function buildProductButtons(list, containerId, extraClass){
+ const box=document.getElementById(containerId);
+ list.forEach(p=>{
+  const b=document.createElement("button");b.textContent=p;b.className="product"+(extraClass?" "+extraClass:"");
+  b.onclick=()=>{
+    selectedProduct=p;
+    document.querySelectorAll(".product").forEach(x=>x.classList.remove("selected"));
+    b.classList.add("selected");
+    document.getElementById("customProduct").value = "";
+    check();
+  };
+  box.appendChild(b);
+ });
+}
+buildProductButtons(products,"products");
+
+document.getElementById("customProduct").oninput = (e) => {
+  const val = e.target.value.trim();
+  if (val) {
+    selectedProduct = val;
+    document.querySelectorAll(".product").forEach(x => x.classList.remove("selected"));
+  } else {
+    selectedProduct = "";
+  }
+  check();
+};
+
+const gramBox = document.getElementById("gramButtons");
+for (let i = 1; i <= 10; i++) {
+  const b = document.createElement("button");
+  b.className = "promo gram-btn";
+  b.innerHTML = `<b>${i}g</b>`;
+  b.onclick = () => {
+    document.getElementById("grams").value = i;
+    document.querySelectorAll(".gram-btn").forEach(x => x.classList.remove("selected"));
+    b.classList.add("selected");
+    check();
+  };
+  gramBox.appendChild(b);
+}
+
+const priceBox=document.getElementById("prices");
+prices.forEach(p=>{
+ const b=document.createElement("button");b.textContent=p+"฿";b.className="price";
+ b.onclick=()=>{
+  selectedPrice=p;
+  document.getElementById("customPrice").value="";
+  document.querySelectorAll(".price").forEach(x=>x.classList.remove("selected"));
+  b.classList.add("selected");
+  check();
+ };
+ priceBox.appendChild(b);
+});
+
+document.getElementById("customPrice").oninput=()=>{
+ const v=Number(document.getElementById("customPrice").value);
+ if(v>0){
+  selectedPrice=v;
+  document.querySelectorAll(".price").forEach(x=>x.classList.remove("selected"));
+ } else {
+  selectedPrice=0;
+ }
+ check();
+};
+
+function listenCustomers(){
+  customersUnsub=db.collection("customers").onSnapshot(snap=>{
+    customers=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.name||"").localeCompare(b.name||"","th"));
+    renderCustomerSelect();
+  },err=>{});
+}
+function renderCustomerSelect(){
+  const sel=document.getElementById("customerSelect");
+  const cur=sel.value||pendingDraftCustomerId;
+  sel.innerHTML='<option value="">-- จ่ายปกติ ไม่ใช้เครดิต --</option>'+customers.map(c=>`<option value="${c.id}">${c.name}</option>`).join("");
+  if(customers.some(c=>c.id===cur)){sel.value=cur;pendingDraftCustomerId="";}
+}
+document.getElementById("addCustomerBtn").onclick=async ()=>{
+  const name=document.getElementById("newCustomerName").value.trim();
+  if(!name){document.getElementById("status").textContent="⚠️ กรุณากรอกชื่อ";setTimeout(()=>document.getElementById("status").textContent="",1200);return;}
+  try{
+    const id=uid();
+    await db.collection("customers").doc(id).set({name,createdAt:new Date().toISOString()});
+    document.getElementById("newCustomerName").value="";
+    document.getElementById("status").textContent="✅ เพิ่มลูกค้าสำเร็จ";
+    setTimeout(()=>document.getElementById("status").textContent="",1200);
+  }catch(e){document.getElementById("status").textContent="⚠️ ไม่สำเร็จ: "+e.message;}
+};
+document.getElementById("customerSelect").onchange=()=>{updatePayment();saveDraft();};
+
+/* ===== แท็บ ขายสินค้า / โปรโมชั่น ===== */
+function switchTab(view){
+  document.getElementById("saleView").style.display=view==="promo"?"none":"";
+  document.getElementById("promoView").style.display=view==="promo"?"":"none";
+  document.getElementById("tabSale").classList.toggle("active",view!=="promo");
+  document.getElementById("tabPromo").classList.toggle("active",view==="promo");
+}
+document.getElementById("tabSale").onclick=()=>switchTab("sale");
+document.getElementById("tabPromo").onclick=()=>switchTab("promo");
+
+/* ===== โปรโมชั่น ===== */
+let promotions=[],promotionsUnsub=null;
+function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+function listenPromotions(){
+  promotionsUnsub=db.collection("promotions").onSnapshot(snap=>{
+    promotions=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.product||"").localeCompare(b.product||"","th"));
+    renderPromotions();
+    renderPromoManageList();
+  },err=>{});
+}
+
+function renderPromotions(){
+  const box=document.getElementById("promoList");
+  if(!promotions.length){box.innerHTML='<div class="empty">ยังไม่มีโปรโมชั่น กด "⚙️ จัดการ" เพื่อเพิ่มรายการ</div>';return;}
+  box.innerHTML=promotions.map(p=>`<button type="button" class="promo-card" onclick="buyPromotion('${p.id}')">
+    <div class="promo-card-name">${escapeHtml(p.product)}</div>
+    <div class="promo-card-meta">${p.grams?Number(p.grams).toLocaleString()+"g · ":""}${Number(p.price).toLocaleString()}฿</div>
+  </button>`).join("");
+}
+
+function buyPromotion(id){
+  const p=promotions.find(x=>x.id===id);
+  if(!p)return;
+  billItems.push({product:p.product,grams:Number(p.grams)||0,price:Number(p.price)});
+  renderBill();saveDraft();
+  switchTab("sale");
+  document.getElementById("status").textContent=`✅ เพิ่มโปรโมชั่น "${p.product}" แล้ว`;
+  setTimeout(()=>document.getElementById("status").textContent="",1800);
+  setTimeout(()=>document.getElementById("paymentCard")?.scrollIntoView({behavior:"smooth",block:"start"}),80);
+}
+
+/* ===== ตั้งค่า: modal, ธีม ===== */
+const THEME_KEY="pos_theme_pref";
+function currentThemePref(){
+  try{return localStorage.getItem(THEME_KEY)||"auto";}catch(e){return "auto";}
+}
+function applyTheme(pref){
+  if(pref==="light")document.documentElement.setAttribute("data-theme","light");
+  else if(pref==="dark")document.documentElement.setAttribute("data-theme","dark");
+  else document.documentElement.removeAttribute("data-theme");
+  try{localStorage.setItem(THEME_KEY,pref);}catch(e){}
+  document.querySelectorAll(".theme-btn").forEach(b=>b.classList.toggle("selected",b.dataset.themeChoice===pref));
+}
+document.querySelectorAll(".theme-btn").forEach(b=>{
+  b.onclick=()=>applyTheme(b.dataset.themeChoice);
+});
+applyTheme(currentThemePref());
+
+function openSettings(){
+  document.getElementById("settingsModal").style.display="flex";
+  applyTheme(currentThemePref());
+  renderPromoManageList();
+}
+function closeSettingsModal(){document.getElementById("settingsModal").style.display="none";}
+document.getElementById("settingsBtn").onclick=openSettings;
+document.getElementById("closeSettings").onclick=closeSettingsModal;
+document.getElementById("settingsModal").addEventListener("click",(e)=>{
+  if(e.target.id==="settingsModal")closeSettingsModal();
+});
+
+document.getElementById("addPromoBtn").onclick=async ()=>{
+  const product=document.getElementById("promoProductInput").value.trim();
+  const grams=Number(document.getElementById("promoGramsInput").value)||0;
+  const price=Number(document.getElementById("promoPriceInput").value)||0;
+  if(!product){alert("กรุณากรอกชื่อสินค้า");return;}
+  if(price<=0){alert("กรุณากรอกราคาให้ถูกต้อง");return;}
+  try{
+    await db.collection("promotions").add({product,grams,price,createdAt:new Date().toISOString()});
+    document.getElementById("promoProductInput").value="";
+    document.getElementById("promoGramsInput").value="";
+    document.getElementById("promoPriceInput").value="";
+  }catch(e){alert("เพิ่มโปรโมชั่นไม่สำเร็จ: "+e.message);}
+};
+
+function renderPromoManageList(){
+  const box=document.getElementById("promoManageList");
+  if(!promotions.length){box.innerHTML='<div class="empty">ยังไม่มีโปรโมชั่น</div>';return;}
+  box.innerHTML=`<table class="bill-table"><thead><tr><th>สินค้า</th><th>กรัม</th><th>ราคา</th><th></th></tr></thead><tbody>
+${promotions.map(p=>`<tr><td>${escapeHtml(p.product)}</td><td>${p.grams?Number(p.grams).toLocaleString():"-"}</td><td>${Number(p.price).toLocaleString()}฿</td>
+<td style="display:flex;gap:4px"><button type="button" class="bill-remove" style="background:var(--blue-soft);color:var(--blue)" onclick="editPromotion('${p.id}')">แก้ไข</button><button type="button" class="bill-remove" onclick="deletePromotion('${p.id}')">ลบ</button></td></tr>`).join("")}
+</tbody></table>`;
+}
+
+async function editPromotion(id){
+  const p=promotions.find(x=>x.id===id);
+  if(!p)return;
+  const newProduct=prompt("ชื่อสินค้า",p.product);
+  if(newProduct===null)return;
+  const newGrams=prompt("ปริมาณ (กรัม) - เว้นว่างได้ถ้าไม่มี",p.grams||"");
+  if(newGrams===null)return;
+  const newPrice=prompt("ราคา",p.price);
+  if(newPrice===null)return;
+  if(!newProduct.trim()||!Number(newPrice)||Number(newPrice)<=0){alert("ข้อมูลไม่ถูกต้อง");return;}
+  try{
+    await db.collection("promotions").doc(id).update({product:newProduct.trim(),grams:Number(newGrams)||0,price:Number(newPrice)});
+  }catch(e){alert("แก้ไขไม่สำเร็จ: "+e.message);}
+}
+
+async function deletePromotion(id){
+  if(!confirm("ลบโปรโมชั่นนี้หรือไม่?"))return;
+  try{await db.collection("promotions").doc(id).delete();}catch(e){alert("ลบไม่สำเร็จ: "+e.message);}
+}
+
+function currentBillTotal(){return billItems.reduce((a,x)=>a+Number(x.price),0)}
+function updatePayment(){
+  cashAmount=Math.max(0,Number(document.getElementById("cashAmount").value)||0);
+  transferAmount=Math.max(0,Number(document.getElementById("transferAmount").value)||0);
+  creditAmount=Math.max(0,Number(document.getElementById("creditAmount").value)||0);
+  const customerId=document.getElementById("customerSelect").value;
+  const total=currentBillTotal(),paid=cashAmount+transferAmount+creditAmount,diff=total-paid;
+  const s=document.getElementById("paymentStatus");
+  if(total<=0){s.textContent="กรอกยอดชำระเมื่อมีรายการ";s.style.color="";}
+  else if(creditAmount>0&&!customerId){s.textContent="⚠️ เลือกลูกค้าเครดิตก่อน";s.style.color="#b91c1c";}
+  else if(Math.abs(diff)<0.01){s.textContent=`ครบ ${paid.toLocaleString()} ฿`;s.style.color="#15803d";}
+  else if(diff>0){s.textContent=`ขาดอีก ${diff.toLocaleString()} ฿`;s.style.color="#b45309";}
+  else{s.textContent=`เกิน ${Math.abs(diff).toLocaleString()} ฿`;s.style.color="#b91c1c";}
+  check();
+}
+
+function clearCurrentSelection(){
+  selectedProduct="";selectedPrice=0;
+  document.getElementById("grams").value="";
+  document.getElementById("customPrice").value="";
+  document.getElementById("customProduct").value="";
+  document.querySelectorAll(".product, .price, .gram-btn").forEach(x=>x.classList.remove("selected"));
+  check();
+}
+
+function renderBill(){
+  const box=document.getElementById("billItems");
+  if(!billItems.length) box.innerHTML='<div class="empty">ยังไม่มีรายการในบิล</div>';
+  else box.innerHTML=`<table class="bill-table"><thead><tr><th>#</th><th>สินค้า</th><th>กรัม</th><th>ราคา</th><th></th></tr></thead><tbody>
+${billItems.map((x,i)=>`<tr><td>${i+1}</td><td>${x.product}</td><td>${x.grams?Number(x.grams).toLocaleString():"-"}</td><td>${Number(x.price).toLocaleString()}฿</td><td><button class="bill-remove" onclick="removeBillItem(${i})">ลบ</button></td></tr>`).join("")}
+<tr class="bill-total-row"><td colspan="3">รวมบิล</td><td>${currentBillTotal().toLocaleString()}฿</td><td></td></tr></tbody></table>`;
+  document.getElementById("billCount").textContent=billItems.length+" รายการ";
+  document.getElementById("billTotal").textContent=currentBillTotal().toLocaleString()+" ฿";
+  document.getElementById("billProducts").textContent=billItems.length+" ชิ้น";
+  document.getElementById("addItem").disabled=!(selectedProduct&&selectedPrice>0);
+  updatePayment();
+}
+
+function removeBillItem(i){billItems.splice(i,1);renderBill();saveDraft()}
+document.getElementById("addItem").onclick=()=>{
+  const grams=Number(document.getElementById("grams").value)||0;
+  billItems.push({product:selectedProduct,grams,price:selectedPrice});
+  clearCurrentSelection();renderBill();saveDraft();
+  document.getElementById("status").textContent="✅ เพิ่มแล้ว";
+  setTimeout(()=>document.getElementById("status").textContent="",1000);
+};
+
+function clearPayQuickSelection(){
+  document.querySelectorAll(".pay-quick button").forEach(x=>x.classList.remove("selected"));
+}
+function setFullPayment(type){
+  const total=currentBillTotal();
+  if(total<=0){document.getElementById("status").textContent="⚠️ เพิ่มรายการก่อน";return;}
+  if(type==="credit"&&!document.getElementById("customerSelect").value){
+    document.getElementById("status").textContent="⚠️ เลือกลูกค้าเครดิตก่อน";
+    setTimeout(()=>document.getElementById("status").textContent="",1500);
+    return;
+  }
+  document.getElementById("cashAmount").value=type==="cash"?total:0;
+  document.getElementById("transferAmount").value=type==="transfer"?total:0;
+  document.getElementById("creditAmount").value=type==="credit"?total:0;
+  clearPayQuickSelection();
+  document.getElementById(type==="cash"?"cashFull":type==="transfer"?"transferFull":"creditFull").classList.add("selected");
+  updatePayment();
+  saveDraft();
+}
+document.getElementById("cashFull").onclick=()=>setFullPayment("cash");
+document.getElementById("transferFull").onclick=()=>setFullPayment("transfer");
+document.getElementById("creditFull").onclick=()=>setFullPayment("credit");
+document.getElementById("cashAmount").oninput=()=>{clearPayQuickSelection();updatePayment();saveDraft();};
+document.getElementById("transferAmount").oninput=()=>{clearPayQuickSelection();updatePayment();saveDraft();};
+document.getElementById("creditAmount").oninput=()=>{clearPayQuickSelection();updatePayment();saveDraft();};
+
+function check(){
+  const total=currentBillTotal();
+  const cash=Number(document.getElementById("cashAmount")?.value)||0;
+  const transfer=Number(document.getElementById("transferAmount")?.value)||0;
+  const credit=Number(document.getElementById("creditAmount")?.value)||0;
+  const paid=cash+transfer+credit;
+  const customerId=document.getElementById("customerSelect")?.value||"";
+  document.getElementById("addItem").disabled=!(selectedProduct&&selectedPrice>0);
+  const creditOk=credit<=0||!!customerId;
+  document.getElementById("save").disabled=!(billItems.length>0&&Math.abs(paid-total)<0.001&&creditOk);
+}
+
+function saveDraft(){
+  try{
+    localStorage.setItem(DRAFT_KEY,JSON.stringify({
+      billItems,
+      cashAmount:Number(document.getElementById("cashAmount")?.value)||0,
+      transferAmount:Number(document.getElementById("transferAmount")?.value)||0,
+      creditAmount:Number(document.getElementById("creditAmount")?.value)||0,
+      customerId:document.getElementById("customerSelect")?.value||"",
+      savedAt:new Date().toISOString()
+    }));
+  }catch(e){}
+}
+function loadDraft(){
+  try{
+    const d=JSON.parse(localStorage.getItem(DRAFT_KEY)||"null");
+    if(!d)return;
+    billItems=Array.isArray(d.billItems)?d.billItems:[];
+    if(document.getElementById("cashAmount"))document.getElementById("cashAmount").value=Number(d.cashAmount)||0;
+    if(document.getElementById("transferAmount"))document.getElementById("transferAmount").value=Number(d.transferAmount)||0;
+    if(document.getElementById("creditAmount"))document.getElementById("creditAmount").value=Number(d.creditAmount)||0;
+    if(d.customerId)pendingDraftCustomerId=d.customerId;
+  }catch(e){}
+}
+
+document.getElementById("save").onclick=async ()=>{
+  const total=currentBillTotal();
+  cashAmount=Number(document.getElementById("cashAmount").value)||0;
+  transferAmount=Number(document.getElementById("transferAmount").value)||0;
+  creditAmount=Number(document.getElementById("creditAmount").value)||0;
+  const customerId=document.getElementById("customerSelect").value||"";
+  const customerName=customerId?(customers.find(c=>c.id===customerId)?.name||""):"";
+  if(!billItems.length)return;
+  if(Math.abs(cashAmount+transferAmount+creditAmount-total)>0.001){alert("ยอดชำระไม่ตรงกับยอดบิล");return;}
+  if(creditAmount>0&&!customerId){alert("เลือกลูกค้าเครดิตก่อน");return;}
+  
+  const saveBtn=document.getElementById("save");
+  saveBtn.disabled=true;
+  document.getElementById("status").textContent="⏳ กำลังบันทึก...";
+  try{
+    const now=new Date(), billId=uid(), billNo=billId.slice(-5).toUpperCase();
+    const time=now.toLocaleTimeString("th-TH",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+    const items=billItems.map((x,i)=>({...x,id:uid(),billId,billNo,date:today,time,itemNo:i+1,
+      cashAmount:i===0?cashAmount:0,transferAmount:i===0?transferAmount:0,
+      creditAmount:i===0?creditAmount:0,customerId:i===0?customerId:"",customerName:i===0?customerName:""}));
+    const batch=db.batch();
+    items.forEach(it=>batch.set(db.collection("sales").doc(it.id),it));
+    await batch.commit();
+    billItems=[];cashAmount=0;transferAmount=0;creditAmount=0;
+    document.getElementById("cashAmount").value=0;document.getElementById("transferAmount").value=0;document.getElementById("creditAmount").value=0;
+    document.getElementById("customerSelect").value="";
+    clearPayQuickSelection();
+    clearCurrentSelection();renderBill();localStorage.removeItem(DRAFT_KEY);
+    document.getElementById("status").textContent=`✅ บันทึกบิล ${billNo} แล้ว`;
+    setTimeout(()=>document.getElementById("status").textContent="",2000);
+  }catch(e){
+    document.getElementById("status").textContent="⚠️ บันทึกไม่สำเร็จ: "+e.message;
+  }
+  check();
+};
+
+function startApp(){
+  loadDraft();
+  renderBill();
+  listenCustomers();
+  listenPromotions();
+  setSaveState("🟢 Supabase • พร้อมซิงค์ข้อมูล");
+}
+
+initAuthGate();
+</script>
+</body>
+</html>
