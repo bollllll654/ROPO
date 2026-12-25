@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#111827">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="สรุปยอดขาย">
+<title>สรุปยอดขาย</title>
+<style>
+:root{--bg:#f4f5f6;--text:#33383f;--card-bg:#fff;--shadow:#0000000a;--accent:#4b5563;--accent-soft:#e7e9ec;--muted:#eef0f2;--muted-text:#4b5563;--danger:#9a3b3b;--danger-soft:#f4e9e9;--border:#e3e5e8;--purple:#7c3aed;--purple-soft:#f5f3ff;--blue:#2563eb;--blue-soft:#eff6ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1216;--text:#d8dade;--card-bg:#181c22;--shadow:#00000030;--accent:#8a919c;--accent-soft:#242a32;--muted:#242a32;--muted-text:#c3c7cd;--danger:#c98d8d;--danger-soft:#2a1f1f;--border:#2a2f36;--purple:#a78bfa;--purple-soft:#241a3d;--blue:#60a5fa;--blue-soft:#0f1f38}}
+:root[data-theme="dark"]{--bg:#0f1216;--text:#d8dade;--card-bg:#181c22;--shadow:#00000030;--accent:#8a919c;--accent-soft:#242a32;--muted:#242a32;--muted-text:#c3c7cd;--danger:#c98d8d;--danger-soft:#2a1f1f;--border:#2a2f36;--purple:#a78bfa;--purple-soft:#241a3d;--blue:#60a5fa;--blue-soft:#0f1f38}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,"Noto Sans Thai",sans-serif;background:var(--bg);color:var(--text)}
+.container{max-width:1100px;margin:auto;padding:10px}
+header{background:var(--accent);color:#fff;border-radius:14px;padding:14px;margin-bottom:10px;position:sticky;top:8px;z-index:50}
+header h1{margin:0 0 3px;font-size:23px;font-weight:600}header p{margin:0;color:#e5e7eb}
+.card{background:var(--card-bg);border-radius:14px;padding:12px;margin-bottom:10px;box-shadow:0 2px 8px var(--shadow);border:1px solid var(--border)}
+h2{font-size:17px;margin:0 0 10px;font-weight:600;color:var(--text)}
+button{border:0;border-radius:11px;padding:14px 8px;font-size:15px;font-weight:600;cursor:pointer;background:var(--muted);color:var(--muted-text);min-height:48px}
+button:active{transform:scale(0.98)}
+button:hover{filter:brightness(.97)}
+label{font-weight:600;display:block;margin-bottom:4px}input,select{width:100%;padding:10px;border:1px solid var(--border);border-radius:10px;font-size:16px;background:var(--card-bg);color:var(--text)}
+.save{width:100%;background:var(--accent);color:#fff;font-size:18px;margin-top:10px;min-height:auto;padding:14px;font-weight:600}
+.status{text-align:center;margin-top:7px;font-weight:600;min-height:20px}
+.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.summary.summary4{grid-template-columns:repeat(4,1fr)}.summary.summary2{grid-template-columns:repeat(2,1fr)}
+.credit-row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:10px;border-radius:11px;background:var(--muted);margin-bottom:6px}
+.credit-row .cname{font-weight:600;min-width:100px}
+.credit-row .cbal{font-weight:700}
+.credit-row .cbal.owe{color:var(--danger)}
+.credit-row .cbal.clear{color:#3a7a4d}
+.credit-detail{padding:8px 10px 2px;font-size:13px;color:var(--muted-text)}
+.credit-detail table{width:100%;border-collapse:collapse;margin-bottom:6px}
+.mini-del{padding:4px 7px;font-size:11px;min-height:auto;background:var(--danger-soft);color:var(--danger);border-radius:6px}
+.sec-head{display:flex;justify-content:space-between;align-items:center;cursor:pointer;user-select:none;gap:8px}
+.chev{font-size:14px;color:var(--muted-text);transition:transform .15s ease;flex-shrink:0}
+.chev.open{transform:rotate(90deg)}
+.sec-body{margin-top:10px}.sec-body.hidden{display:none}
+.box{padding:10px 12px;border-radius:11px;background:var(--muted);color:var(--text)}.box strong{display:block;font-size:19px;margin-top:2px;font-weight:600}
+.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse}th,td{padding:8px 6px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}
+.rowbtn{padding:6px 8px;font-size:12px;min-height:auto;border-radius:8px;margin-right:4px;font-weight:600}
+.rowbtn.edit{background:var(--accent-soft);color:var(--muted-text)}.rowbtn.del{background:var(--danger-soft);color:var(--danger)}.rowbtn.ok{background:var(--accent);color:#fff}.rowbtn.cancel{background:var(--muted);color:var(--muted-text)}
+.row-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.actions{display:flex;gap:6px;flex-wrap:wrap}
+.export{background:var(--muted);color:var(--muted-text);padding:8px 12px;font-size:13px;min-height:auto;font-weight:600}.clear{background:var(--danger-soft);color:var(--danger);padding:8px 12px;font-size:13px;min-height:auto;font-weight:600}
+.week-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.day{background:var(--muted);border-radius:11px;padding:8px;text-align:center;color:var(--text)}.day b{display:block;font-size:12px;color:var(--muted-text)}.day strong{display:block;font-size:16px;margin-top:3px}
+.week-total{margin-top:10px;padding:12px;border-radius:11px;background:var(--accent);color:#fff;text-align:center;font-size:18px;font-weight:600}
+.empty{text-align:center;color:#9ca3af;padding:16px}.hint{font-size:12px;color:#8a919c;margin-top:4px}
+.seq{color:#9ca3af;font-weight:600;width:1%}
+.group-alt td{background:var(--muted)}.group-start td{border-top:2px solid var(--border)}
+.bill-total-row td{font-weight:700;background:var(--accent-soft);color:var(--text);border-bottom:2px solid var(--border)}
+.month-picker-wrap{display:flex;align-items:center;gap:6px}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700}
+.badge-owner{background:var(--purple-soft);color:var(--purple)}
+.badge-staff{background:var(--blue-soft);color:var(--blue)}
+.toast-container{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:10000;display:flex;flex-direction:column;gap:8px;width:min(420px,92vw);pointer-events:none}
+.toast{background:var(--card-bg);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:12px 14px;font-size:14px;font-weight:600;opacity:0;transform:translateY(10px);transition:all .2s ease;pointer-events:auto}
+.toast.show{opacity:1;transform:translateY(0)}.toast.success{border-color:#3a7a4d}.toast.error{border-color:var(--danger);color:var(--danger);background:var(--danger-soft)}
+.modal-backdrop{position:fixed;inset:0;background:#00000055;display:flex;align-items:center;justify-content:center;z-index:10001;padding:16px}
+.modal-box{background:var(--card-bg);color:var(--text);border-radius:16px;padding:18px;width:min(380px,100%)}
+.modal-actions{display:flex;gap:8px;margin-top:14px}.modal-actions button{flex:1;min-height:44px}
+.modal-btn-cancel{background:var(--muted);color:var(--muted-text)}.modal-btn-confirm{background:var(--accent);color:#fff}.modal-btn-confirm.danger{background:var(--danger);color:#fff}
+@media(max-width:800px){.week-grid{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:600px){.summary,.summary.summary2{grid-template-columns:1fr}.summary.summary4{grid-template-columns:repeat(2,1fr)}.week-grid{grid-template-columns:repeat(2,1fr)}.container{padding:6px}}
+</style>
+</head>
+<body>
+<div id="toastContainer" class="toast-container"></div>
+<div id="modalRoot"></div>
+<div class="container">
+<div id="loginGate" style="position:fixed;inset:0;background:var(--bg);z-index:9999;display:flex;align-items:center;justify-content:center;padding:15px">
+  <div class="card" style="width:min(440px,100%);margin:0">
+    <h2 id="gateTitle" style="margin-bottom:6px">🔐 เข้าสู่ระบบ</h2>
+    <div class="hint" id="gateHint" style="margin-bottom:10px">กำลังเตรียมระบบ...</div>
+    <div id="gateFieldsLogin" style="display:none">
+      <label for="loginPin">PIN ร้าน</label>
+      <input id="loginPin" type="password" inputmode="numeric" maxlength="12" placeholder="กรอก PIN ร้าน">
+      <button id="loginBtn" class="save" style="margin-top:10px">เข้าใช้งาน</button>
+    </div>
+    <div id="gateFieldsSetup" style="display:none">
+      <label for="setupPin1">ตั้ง PIN ใหม่สำหรับร้าน (อย่างน้อย 4 หลัก)</label>
+      <input id="setupPin1" type="password" inputmode="numeric" maxlength="12" placeholder="เช่น 1234">
+      <label for="setupPin2" style="margin-top:8px">ยืนยัน PIN อีกครั้ง</label>
+      <input id="setupPin2" type="password" inputmode="numeric" maxlength="12" placeholder="พิมพ์ซ้ำ">
+      <button id="setupBtn" class="save" style="margin-top:10px">ตั้งค่า PIN และเริ่มใช้งาน</button>
+    </div>
+    <div id="loginStatus" class="status"></div>
+  </div>
+</div>
+
+<header>
+<h1>📊 สรุปยอดขาย</h1>
+<p id="date"></p><p id="saveState" style="margin-top:4px;font-size:11px;color:#cbd5e1">💾 กำลังเตรียมระบบ...</p>
+</header>
+
+<div class="card" style="padding:8px 12px">
+<div class="row-head">
+<span class="hint" style="margin:0">จัดการบัญชี</span>
+<div class="actions">
+<button class="clear" id="changePin">เปลี่ยน PIN ร้าน</button>
+<button class="clear" id="logout">ออกจากระบบ</button>
+</div>
+</div>
+</div>
+
+<!-- กราฟสถิติเงินง่ายๆ -->
+<div class="card">
+<div class="row-head" style="margin-bottom:10px">
+<h2 style="margin:0">📈 กราฟสถิติเงินง่ายๆ</h2>
+<div class="actions">
+<button type="button" class="export" id="chartModeDay">รายวัน</button>
+<button type="button" class="export" id="chartModeWeek">รายสัปดาห์</button>
+<button type="button" class="export" id="chartModeMonth">รายเดือน</button>
+</div>
+</div>
+<div class="summary summary2">
+<div class="box"><canvas id="barCashVsWd" height="170"></canvas></div>
+<div class="box"><canvas id="donutPayMix" height="170"></canvas></div>
+</div>
+<div class="box" style="margin-top:8px"><canvas id="barTopProducts" height="110"></canvas></div>
+</div>
+
+<div class="card">
+<div class="sec-head" onclick="toggleSection('s1')">
+<h2 style="margin:0">1. 📊 สรุปยอดวันนี้</h2>
+<span class="chev" id="chev-s1">▸</span>
+</div>
+<div class="sec-body" id="s1">
+<div class="summary summary4">
+<div class="box">💵 เงินสด<strong id="cashTotal">0 ฿</strong></div>
+<div class="box">📱 เงินโอน<strong id="transferTotal">0 ฿</strong></div>
+<div class="box">💰 รวมรับจริง<strong id="grandTotal">0 ฿</strong></div>
+<div class="box" style="background:#fef3c7;color:#92400e">🪪 เครดิต (แยก)<strong id="creditTotal">0 ฿</strong></div>
+</div>
+<div class="summary summary2" style="margin-top:8px">
+<div class="box" style="background:#fee2e2;color:#9a3b3b">💸 เบิกเงินวันนี้<strong id="withdrawTotal1">0 ฿</strong></div>
+<div class="box" style="background:#dcfce7;color:#166534">💵 เงินสดคงเหลือ<strong id="cashRemaining1">0 ฿</strong></div>
+</div>
+</div>
+</div>
+
+<div class="card">
+<div class="sec-head" onclick="toggleSection('s2')">
+<h2 style="margin:0">2. 📅 สรุปยอดรายสัปดาห์</h2>
+<span class="chev" id="chev-s2">▸</span>
+</div>
+<div class="sec-body" id="s2">
+<div class="month-picker-wrap" style="margin-bottom:10px">
+<input type="date" id="weekPicker">
+<button class="export" id="exportWeek" style="min-height:auto">⬇️ บันทึกไฟล์</button>
+</div>
+<div class="week-grid" id="week"></div>
+<div class="week-total">💰 รวมรับจริง (สด+โอน): <span id="weekTotal">0 ฿</span></div>
+<div class="hint" id="weekBreakdown"></div>
+</div>
+</div>
+
+<div class="card">
+<div class="sec-head" onclick="toggleSection('s3')">
+<h2 style="margin:0">3. 📆 สรุปยอดรายเดือน</h2>
+<span class="chev" id="chev-s3">▸</span>
+</div>
+<div class="sec-body" id="s3">
+<div class="month-picker-wrap" style="margin-bottom:10px">
+<input type="month" id="monthPicker">
+<button class="export" id="exportMonth" style="min-height:auto">⬇️ บันทึกไฟล์</button>
+</div>
+<div class="week-grid" id="month"></div>
+<div class="week-total">💰 รวมรับจริง (สด+โอน): <span id="monthTotal">0 ฿</span></div>
+<div class="hint" id="monthBreakdown"></div>
+<div class="summary summary2" style="margin-top:8px">
+<div class="box" style="background:#fee2e2;color:#9a3b3b">💸 เบิกเงินเดือนนี้<strong id="monthWithdrawTotal">0 ฿</strong></div>
+<div class="box" style="background:#dcfce7;color:#166534">💰 คงเหลือสุทธิ<strong id="monthNetTotal">0 ฿</strong></div>
+</div>
+<div class="row-head" style="margin-top:10px;margin-bottom:6px"><h2 style="margin:0;font-size:14px">📂 เบิกเงินแยกตามหมวดหมู่ (เดือนนี้)</h2></div>
+<div id="monthWdByCategory"></div><div class="empty" id="monthWdByCategoryEmpty" style="display:none">ยังไม่มีรายการเบิกเงินเดือนนี้</div>
+<div class="row-head" style="margin-top:10px;margin-bottom:6px"><h2 style="margin:0;font-size:14px">👥 เบิกเงินแยกตามคนเบิก (เดือนนี้)</h2></div>
+<div id="monthWdByPerson"></div><div class="empty" id="monthWdByPersonEmpty" style="display:none">ยังไม่มีรายการเบิกเงินเดือนนี้</div>
+</div>
+</div>
+
+<div class="card">
+<div class="sec-head" onclick="toggleSection('s4')">
+<h2 id="salesTitle" style="margin:0">4. 📋 รายการขายวันนี้</h2>
+<span class="chev" id="chev-s4">▸</span>
+</div>
+<div class="sec-body" id="s4">
+<div class="actions" style="margin-bottom:8px">
+<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+<label for="salesDatePicker" style="margin:0">📅 เลือกวันที่</label>
+<input type="date" id="salesDatePicker" style="width:auto;min-width:170px;padding:8px">
+</div>
+<button class="export" id="export">⬇️ บันทึกไฟล์วันที่เลือก</button>
+<button class="clear" id="clear">ล้างรายการวันที่เลือก</button>
+</div>
+<div class="table-wrap">
+<table>
+<thead><tr><th>ลำดับ</th><th>บิล</th><th>เวลา</th><th>สินค้า</th><th>กรัม</th><th>ราคา</th><th>ชำระ</th><th>จัดการ</th></tr></thead>
+<tbody id="sales"></tbody>
+</table>
+<div class="empty" id="empty">ยังไม่มีรายการขาย</div>
+</div>
+</div>
+</div>
+
+<div class="card">
+<div class="sec-head" onclick="toggleSection('s5')">
+<h2 style="margin:0">5. 🪪 ระบบเครดิตลูกค้า</h2>
+<span class="chev" id="chev-s5">▸</span>
+</div>
+<div class="sec-body" id="s5">
+<div style="margin-bottom:8px">
+<label for="newCustomerName2">➕ เพิ่มลูกค้าเครดิตใหม่</label>
+<div style="display:flex;gap:6px">
+<input id="newCustomerName2" type="text" placeholder="ชื่อลูกค้าใหม่" style="flex:1">
+<button type="button" id="addCustomerBtn2" style="min-height:auto;padding:10px 14px;background:var(--accent);color:#fff;white-space:nowrap">เพิ่ม</button>
+</div>
+</div>
+<div class="summary summary2" style="margin-bottom:10px">
+<div class="box">🪪 ลูกค้าเครดิต<strong id="customerCount">0 คน</strong></div>
+<div class="box">📤 ยอดค้างชำระรวม<strong id="totalOwed">0 ฿</strong></div>
+</div>
+<div id="creditList"></div><div class="empty" id="creditEmpty" style="display:none">ยังไม่มีลูกค้าเครดิต</div>
+</div>
+</div>
+
+<div class="card">
+<div class="sec-head" onclick="toggleSection('s6')">
+<h2 id="withdrawTitle" style="margin:0">6. 💸 เบิกเงินออกจากร้าน</h2>
+<span class="chev" id="chev-s6">▸</span>
+</div>
+<div class="sec-body" id="s6">
+<div style="margin-bottom:10px">
+<label for="newWithdrawPersonName">➕ เพิ่มชื่อคนเบิกเงินใหม่</label>
+<div style="display:flex;gap:6px">
+<input id="newWithdrawPersonName" type="text" placeholder="ชื่อคนเบิก" style="flex:1">
+<button type="button" id="addWithdrawPersonBtn" style="min-height:auto;padding:10px 14px;background:var(--accent);color:#fff;white-space:nowrap">เพิ่ม</button>
+</div>
+<div id="wdPersonChips" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"></div>
+</div>
+<div style="border-top:1px solid var(--border);padding-top:10px;margin-bottom:10px">
+<label for="wdPerson">👤 คนเบิก</label><select id="wdPerson"><option value="">-- เลือกคนเบิก --</option></select>
+<label for="wdCategory" style="margin-top:8px">📂 หมวดหมู่</label>
+<select id="wdCategory"><option value="ค่าน้ำ">💧 ค่าน้ำ</option><option value="ค่าไฟ">💡 ค่าไฟ</option><option value="ซื้อของ/วัตถุดิบ">🛒 ซื้อของ/วัตถุดิบ</option><option value="ค่าเดินทาง">🚗 ค่าเดินทาง</option><option value="เบิกส่วนตัว">💼 เบิกส่วนตัว</option><option value="อื่นๆ">📦 อื่นๆ</option></select>
+<label for="wdAmount" style="margin-top:8px">💰 จำนวนเงิน</label><input id="wdAmount" type="number" step="1" placeholder="0">
+<label for="wdReason" style="margin-top:8px">📝 เหตุผล/หมายเหตุ</label><input id="wdReason" type="text" placeholder="เช่น จ่ายค่าน้ำเดือนนี้">
+<button class="save" id="saveWithdrawBtn" style="margin-top:10px">➕ บันทึกรายการเบิกเงิน</button>
+</div>
+<div class="summary summary2" style="margin-bottom:10px">
+<div class="box" style="background:#fee2e2;color:#9a3b3b">💸 เบิกเงินวันนี้รวม<strong id="wdTotalToday">0 ฿</strong></div>
+<div class="box">🧾 จำนวนรายการ<strong id="wdCountToday">0 รายการ</strong></div>
+</div>
+<div id="wdByPerson"></div><div class="empty" id="wdByPersonEmpty" style="display:none">ยังไม่มีรายการเบิกเงิน</div>
+<div class="table-wrap" style="margin-top:10px">
+<table><thead><tr><th>เวลา</th><th>คนเบิก</th><th>หมวดหมู่</th><th>จำนวน</th><th>หมายเหตุ</th><th>จัดการ</th></tr></thead><tbody id="wdList"></tbody></table>
+<div class="empty" id="wdListEmpty" style="display:none">ยังไม่มีรายการเบิกเงิน</div>
+</div>
+</div>
+</div>
+
+<!-- 7. สรุปพนักงาน / เจ้าของร้านเบิกของ (แยกส่วน) -->
+<div class="card">
+<div class="sec-head" onclick="toggleSection('s7')">
+<h2 style="margin:0">7. 📦 พนักงาน / เจ้าของร้านเบิกของ (แยกส่วน)</h2>
+<span class="chev" id="chev-s7">▸</span>
+</div>
+<div class="sec-body" id="s7">
+<div class="summary" style="margin-bottom:10px">
+<div class="box">📦 ครั้งที่เบิก<strong id="itemWdCount">0 ครั้ง</strong></div>
+<div class="box">⚖️ กรัมรวม<strong id="itemWdGrams">0 g</strong></div>
+<div class="box">🏷️ มูลค่าอ้างอิง<strong id="itemWdValue">0 ฿</strong></div>
+</div>
+<div id="itemWdRankBox"></div>
+<div class="table-wrap" style="margin-top:8px">
+<table>
+<thead><tr><th>วันที่/เวลา</th><th>ผู้เบิก</th><th>ของ</th><th>กรัม</th><th>มูลค่า</th><th>ประเภท</th><th>จัดการ</th></tr></thead>
+<tbody id="itemWdList"></tbody>
+</table>
+<div class="empty" id="itemWdEmpty">ยังไม่มีรายการเบิกของ</div>
+</div>
+</div>
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyBO0PRf2vWpjzusgF1WU96toofYXPCgdk0",
+  authDomain: "freehing.firebaseapp.com",
+  projectId: "freehing",
+  storageBucket: "freehing.firebasestorage.app",
+  messagingSenderId: "772096076957",
+  appId: "1:772096076957:web:1fcfae93c9dc2b167f7874"
+};
+let db=null;
+function initFirebase(){
+  if(!firebaseConfig.apiKey||firebaseConfig.apiKey.includes("วางค่า")){document.getElementById("loginStatus").textContent="⚠️ ยังไม่ได้ตั้งค่า Firebase";return false;}
+  try{if(typeof firebase==="undefined")throw new Error("โหลด Firebase SDK ไม่สำเร็จ");firebase.initializeApp(firebaseConfig);db=firebase.firestore();return true;}
+  catch(e){document.getElementById("loginStatus").textContent="⚠️ "+e.message;return false;}
+}
+function showToast(msg,type="success",dur=2500){
+  const box=document.getElementById("toastContainer");if(!box){alert(msg);return;}
+  const el=document.createElement("div");el.className="toast "+(type==="error"?"error":"success");el.textContent=(type==="error"?"⚠️ ":"✅ ")+msg;
+  box.appendChild(el);requestAnimationFrame(()=>el.classList.add("show"));setTimeout(()=>{el.classList.remove("show");setTimeout(()=>el.remove(),200);},dur);
+}
+function showConfirmModal(message,opts={}){
+  const {title="ยืนยัน",confirmText="ยืนยัน",cancelText="ยกเลิก",danger=false}=opts;
+  return new Promise(resolve=>{
+    const root=document.getElementById("modalRoot");if(!root){resolve(confirm(message));return;}
+    const b=document.createElement("div");b.className="modal-backdrop";
+    b.innerHTML=`<div class="modal-box"><h3>${title}</h3><p></p><div class="modal-actions"><button class="modal-btn-cancel">${cancelText}</button><button class="modal-btn-confirm${danger?" danger":""}">${confirmText}</button></div></div>`;
+    b.querySelector("p").textContent=message;root.appendChild(b);
+    const done=v=>{b.remove();resolve(v);};
+    b.querySelector(".modal-btn-cancel").onclick=()=>done(false);
+    b.querySelector(".modal-btn-confirm").onclick=()=>done(true);
+    b.onclick=e=>{if(e.target===b)done(false);};
+  });
+}
+function showPromptModal(message,opts={}){
+  const {title="กรอกข้อมูล",defaultValue="",inputType="text"}=opts;
+  return new Promise(resolve=>{
+    const root=document.getElementById("modalRoot");if(!root){resolve(prompt(message,defaultValue));return;}
+    const b=document.createElement("div");b.className="modal-backdrop";
+    b.innerHTML=`<div class="modal-box"><h3>${title}</h3><p></p><input type="${inputType}" id="pmInput"><div class="modal-actions"><button class="modal-btn-cancel">ยกเลิก</button><button class="modal-btn-confirm">ตกลง</button></div></div>`;
+    b.querySelector("p").textContent=message;const inp=b.querySelector("#pmInput");inp.value=defaultValue??"";root.appendChild(b);
+    const done=v=>{b.remove();resolve(v);};
+    b.querySelector(".modal-btn-cancel").onclick=()=>done(null);
+    b.querySelector(".modal-btn-confirm").onclick=()=>done(inp.value);
+    b.onclick=e=>{if(e.target===b)done(false);};
+  });
+}
+
+const SECTION_KEY="pos_summary_sections_v1", SECTION_IDS=["s1","s2","s3","s4","s5","s6","s7"];
+let sectionState={};
+try{sectionState=JSON.parse(localStorage.getItem(SECTION_KEY)||"{}");}catch(e){}
+function isCollapsed(id){return sectionState[id]!==false;}
+function applySectionState(){SECTION_IDS.forEach(id=>{const b=document.getElementById(id),c=document.getElementById("chev-"+id);if(b)b.classList.toggle("hidden",isCollapsed(id));if(c)c.classList.toggle("open",!isCollapsed(id));});}
+function toggleSection(id){sectionState[id]=!isCollapsed(id);try{localStorage.setItem(SECTION_KEY,JSON.stringify(sectionState));}catch(e){}applySectionState();}
+applySectionState();
+
+const LOGIN_KEY="pos_auth_ok_v2";
+function showApp(){const g=document.getElementById("loginGate");if(g)g.style.display="none";}
+function setSaveState(msg){const el=document.getElementById("saveState");if(el)el.textContent=msg;}
+async function initAuthGate(){
+  if(!initFirebase())return;
+  if(localStorage.getItem(LOGIN_KEY)==="1"){showApp();startApp();return;}
+  let snap;try{snap=await db.collection("settings").doc("shop").get();}catch(e){document.getElementById("loginStatus").textContent="⚠️ "+e.message;return;}
+  if(!snap.exists){
+    document.getElementById("gateTitle").textContent="🆕 ตั้งค่าร้านครั้งแรก";
+    document.getElementById("gateFieldsSetup").style.display="block";
+    document.getElementById("setupBtn").onclick=async()=>{
+      const p1=document.getElementById("setupPin1").value.trim(),p2=document.getElementById("setupPin2").value.trim();
+      if(p1.length<4||p1!==p2)return document.getElementById("loginStatus").textContent="PIN ไม่ถูกต้องหรือไม่ตรงกัน";
+      await db.collection("settings").doc("shop").set({pin:p1,updatedAt:new Date().toISOString()});
+      localStorage.setItem(LOGIN_KEY,"1");showApp();startApp();
+    };
+  }else{
+    document.getElementById("gateTitle").textContent="🔐 เข้าสู่ระบบ";
+    document.getElementById("gateFieldsLogin").style.display="block";
+    document.getElementById("loginBtn").onclick=async()=>{
+      const pin=document.getElementById("loginPin").value.trim();
+      const fresh=await db.collection("settings").doc("shop").get();
+      if(fresh.exists&&fresh.data().pin===pin){localStorage.setItem(LOGIN_KEY,"1");showApp();startApp();}
+      else document.getElementById("loginStatus").textContent="❌ PIN ไม่ถูกต้อง";
+    };
+  }
+}
+document.getElementById("changePin").onclick=async()=>{
+  const cur=await showPromptModal("กรอก PIN ปัจจุบัน",{title:"ยืนยันตัวตน",inputType:"password"});if(cur===null)return;
+  const snap=await db.collection("settings").doc("shop").get();
+  if(!snap.exists||snap.data().pin!==cur)return showToast("PIN ไม่ถูกต้อง","error");
+  const p1=await showPromptModal("ตั้ง PIN ใหม่ (>=4 หลัก)",{title:"PIN ใหม่",inputType:"password"});
+  if(!p1||p1.length<4)return showToast("PIN ต้องมีอย่างน้อย 4 หลัก","error");
+  const p2=await showPromptModal("ยืนยัน PIN ใหม่",{title:"ยืนยัน PIN ใหม่",inputType:"password"});
+  if(p1!==p2)return showToast("PIN ไม่ตรงกัน","error");
+  await db.collection("settings").doc("shop").set({pin:p1,updatedAt:new Date().toISOString()});showToast("เปลี่ยน PIN สำเร็จ");
+};
+document.getElementById("logout").onclick=async()=>{if(await showConfirmModal("ต้องการออกจากระบบหรือไม่?",{danger:true})){localStorage.removeItem(LOGIN_KEY);location.reload();}};
+
+const products=["Banana daddy","ct","Top cherry","AK 47","OKC","BK","SPB","OG K","Dirty sugar","ใบทริม","กระดาษโรล","ไฟแช็ค","Toppuff","ไกด์เซอร์","น้ำยาล้างบ้อง","Go-Gurt"];
+let editingId=null;
+function dateKey(d=new Date()){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function monthKey(d=new Date()){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")}
+function daysInMonth(ym){const [y,m]=ym.split("-").map(Number);return new Date(y,m,0).getDate();}
+function getMondayKey(d=new Date()){const day=d.getDay(),m=new Date(d);m.setHours(0,0,0,0);m.setDate(d.getDate()-(day===0?6:day-1));return dateKey(m);}
+function formatThaiDateKey(k){const [y,m,d]=k.split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString("th-TH",{weekday:"long",year:"numeric",month:"long",day:"numeric"});}
+function uid2(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function escAttr(s){return String(s||"").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/'/g,"\\'")}
+function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
+const today=dateKey();
+document.getElementById("date").textContent=new Date().toLocaleDateString("th-TH",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
+
+let todaySales=[],weekSales=[],monthSales=[],currentWeekMonday=getMondayKey(),currentMonth=monthKey(),selectedDate=today;
+let selectedDayUnsub=null,weekUnsub=null,monthUnsub=null,withdrawalsUnsub=null,monthWithdrawalsUnsub=null;
+let withdrawPersons=[],todayWithdrawals=[],monthWithdrawals=[],expandedWdPersonId=null;
+let creditCustomers=[],creditSales=[],creditPayments=[],expandedCustomerId=null;
+let chartMode="week",barChart=null,donutChart=null,topChart=null,allItemWithdrawals=[];
+
+function setChartMode(mode){
+  chartMode=mode;
+  ["Day","Week","Month"].forEach(m=>{
+    const el=document.getElementById("chartMode"+m);
+    if(el){el.style.background=(mode===m.toLowerCase())?"var(--accent)":"var(--muted)";el.style.color=(mode===m.toLowerCase())?"#fff":"var(--muted-text)";}
+  });
+  renderCharts();
+}
+document.getElementById("chartModeDay").onclick=()=>setChartMode("day");
+document.getElementById("chartModeWeek").onclick=()=>setChartMode("week");
+document.getElementById("chartModeMonth").onclick=()=>setChartMode("month");
+
+function renderCharts(){
+  if(typeof Chart==="undefined")return;
+  const srcSales=chartMode==="day"?todaySales:(chartMode==="month"?monthSales:weekSales);
+  const srcWd=chartMode==="day"?todayWithdrawals:monthWithdrawals;
+  let labels=[],salesSeries=[],wdSeries=[];
+  if(chartMode==="day"){
+    labels=[selectedDate];
+    salesSeries=[srcSales.reduce((a,x)=>a+Number(x.cashAmount||0)+Number(x.transferAmount||0),0)];
+    wdSeries=[srcWd.reduce((a,x)=>a+Number(x.amount||0),0)];
+  }else if(chartMode==="month"){
+    const n=daysInMonth(currentMonth);
+    for(let i=1;i<=n;i++){
+      const k=`${currentMonth}-${String(i).padStart(2,"0")}`;
+      labels.push(String(i));
+      salesSeries.push(monthSales.filter(x=>x.date===k).reduce((a,x)=>a+Number(x.cashAmount||0)+Number(x.transferAmount||0),0));
+      wdSeries.push(monthWithdrawals.filter(x=>x.date===k).reduce((a,x)=>a+Number(x.amount||0),0));
+    }
+  }else{
+    const [y,m,d]=currentWeekMonday.split("-").map(Number), mon=new Date(y,m-1,d);
+    for(let i=0;i<7;i++){
+      const dd=new Date(mon);dd.setDate(mon.getDate()+i);const k=dateKey(dd);
+      labels.push(`${dd.getDate()}/${dd.getMonth()+1}`);
+      salesSeries.push(weekSales.filter(x=>x.date===k).reduce((a,x)=>a+Number(x.cashAmount||0)+Number(x.transferAmount||0),0));
+      wdSeries.push(monthWithdrawals.filter(x=>x.date===k).reduce((a,x)=>a+Number(x.amount||0),0));
+    }
+  }
+  barChart?.destroy();
+  barChart=new Chart(document.getElementById("barCashVsWd"),{
+    type:"bar",data:{labels,datasets:[{label:"รับจริง (สด+โอน)",data:salesSeries,backgroundColor:"#10b981"},{label:"เบิกเงิน",data:wdSeries,backgroundColor:"#ef4444"}]},
+    options:{responsive:true,plugins:{title:{display:true,text:"รับจริง vs เบิกเงิน"}}}
+  });
+  const cash=srcSales.reduce((a,x)=>a+Number(x.cashAmount||0),0);
+  const transfer=srcSales.reduce((a,x)=>a+Number(x.transferAmount||0),0);
+  const credit=srcSales.reduce((a,x)=>a+Number(x.creditAmount||0),0);
+  donutChart?.destroy();
+  donutChart=new Chart(document.getElementById("donutPayMix"),{
+    type:"doughnut",data:{labels:["เงินสด","เงินโอน","เครดิต"],datasets:[{data:[cash,transfer,credit],backgroundColor:["#10b981","#3b82f6","#f59e0b"]}]},
+    options:{responsive:true,plugins:{title:{display:true,text:"สัดส่วนการชำระเงิน"}}}
+  });
+  const pMap=new Map();
+  srcSales.forEach(x=>pMap.set(x.product,(pMap.get(x.product)||0)+Number(x.price||0)));
+  const top=[...pMap.entries()].sort((a,b)=>b[1]-a[1]).slice(0,6);
+  topChart?.destroy();
+  topChart=new Chart(document.getElementById("barTopProducts"),{
+    type:"bar",data:{labels:top.map(t=>t[0]),datasets:[{label:"ยอดขายตามสินค้า (฿)",data:top.map(t=>t[1]),backgroundColor:"#6366f1"}]},
+    options:{responsive:true,plugins:{title:{display:true,text:"สินค้าขายดี Top 6"}}}
+  });
+}
+
+function listenSalesData(dKey=selectedDate){
+  selectedDate=dKey;listenWithdrawals(selectedDate);
+  if(selectedDayUnsub)selectedDayUnsub();
+  selectedDayUnsub=db.collection("sales").where("date","==",selectedDate).onSnapshot(snap=>{
+    todaySales=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.time||"").localeCompare(b.time||""));
+    document.getElementById("salesDatePicker").value=selectedDate;
+    document.getElementById("salesTitle").textContent=selectedDate===today?"4. 📋 รายการขายวันนี้":"4. 📋 รายการขายวันที่ "+formatThaiDateKey(selectedDate);
+    setSaveState("🟢 ซิงค์เรียลไทม์ • "+formatThaiDateKey(selectedDate));
+    render();
+  });
+}
+function listenWeekData(mKey){
+  currentWeekMonday=mKey;if(weekUnsub)weekUnsub();
+  const [y,m,d]=mKey.split("-").map(Number), sun=new Date(y,m-1,d);sun.setDate(sun.getDate()+6);
+  weekUnsub=db.collection("sales").where("date",">=",mKey).where("date","<=",dateKey(sun)).onSnapshot(snap=>{weekSales=snap.docs.map(d=>d.data());renderWeek();});
+}
+function listenMonthData(ym){
+  currentMonth=ym;
+  if(monthWithdrawalsUnsub)monthWithdrawalsUnsub();
+  const start=`${ym}-01`,end=`${ym}-${String(daysInMonth(ym)).padStart(2,"0")}`;
+  monthWithdrawalsUnsub=db.collection("withdrawals").where("date",">=",start).where("date","<=",end).onSnapshot(snap=>{monthWithdrawals=snap.docs.map(d=>({id:d.id,...d.data()}));renderMonth();});
+  if(monthUnsub)monthUnsub();
+  monthUnsub=db.collection("sales").where("date",">=",start).where("date","<=",end).onSnapshot(snap=>{monthSales=snap.docs.map(d=>d.data());renderMonth();});
+}
+function paymentLabel(x){
+  const c=+x.cashAmount||0,t=+x.transferAmount||0,cr=+x.creditAmount||0,p=[];
+  if(c>0)p.push(`💵 ${c.toLocaleString()}`);if(t>0)p.push(`📱 ${t.toLocaleString()}`);if(cr>0)p.push(`🪪 เครดิต ${cr.toLocaleString()}${x.customerName?" ("+x.customerName+")":""}`);
+  return p.length?p.join(" + "):"-";
+}
+function groupBills(list){
+  const sorted=list.slice().sort((a,b)=>(a.time||"").localeCompare(b.time||"")||((+a.itemNo||0)-(+b.itemNo||0)));
+  const map=new Map(),order=[];
+  sorted.forEach(x=>{const k=x.billId||`${x.billNo||"-"}_${x.date||""}_${x.time||""}`;if(!map.has(k)){map.set(k,[]);order.push(k);}map.get(k).push(x);});
+  return order.map(k=>map.get(k)).reverse();
+}
+function render(){
+  const body=document.getElementById("sales");body.innerHTML="";
+  document.getElementById("empty").style.display=todaySales.length?"none":"block";
+  const bills=groupBills(todaySales);let seq=1;
+  bills.forEach((group,gi)=>{
+    const gs=seq;
+    group.forEach((x,ii)=>{
+      const tr=document.createElement("tr");
+      if(gi>0&&ii===0)tr.classList.add("group-start");if(gi%2===1)tr.classList.add("group-alt");
+      if(editingId===x.id){
+        let opts=products.map(p=>`<option value="${p}" ${p===x.product?"selected":""}>${p}</option>`).join("");
+        if(!products.includes(x.product))opts+=`<option value="${x.product}" selected>${x.product}</option>`;
+        tr.innerHTML=`<td class="seq">${gs}</td><td>${x.billNo||"-"}</td><td>${x.time}</td><td><select id="ep_${x.id}">${opts}</select></td><td><input id="eg_${x.id}" type="number" step="0.01" value="${x.grams||0}"></td><td><input id="epr_${x.id}" type="number" step="1" value="${x.price}"></td><td>${paymentLabel(x)}</td><td><button class="rowbtn ok" onclick="saveEdit('${x.id}')">บันทึก</button><button class="rowbtn cancel" onclick="editingId=null;render()">ยกเลิก</button></td>`;
+      }else{
+        tr.innerHTML=`<td class="seq">${gs}</td><td>${x.billNo||"-"}</td><td>${x.time}</td><td>${escapeHtml(x.product)}</td><td>${x.grams||"-"}</td><td>${Number(x.price).toLocaleString()} ฿</td><td>${paymentLabel(x)}</td><td><button class="rowbtn edit" onclick="editingId='${x.id}';render()">แก้ไข</button><button class="rowbtn del" onclick="deleteRow('${x.id}')">ลบ</button></td>`;
+      }
+      body.appendChild(tr);
+    });
+    seq++;
+  });
+  const cash=todaySales.reduce((a,x)=>a+(+x.cashAmount||0),0),transfer=todaySales.reduce((a,x)=>a+(+x.transferAmount||0),0),credit=todaySales.reduce((a,x)=>a+(+x.creditAmount||0),0),wd=todayWithdrawals.reduce((a,x)=>a+(+x.amount||0),0);
+  document.getElementById("cashTotal").textContent=cash.toLocaleString()+" ฿";
+  document.getElementById("transferTotal").textContent=transfer.toLocaleString()+" ฿";
+  document.getElementById("grandTotal").textContent=(cash+transfer).toLocaleString()+" ฿";
+  document.getElementById("creditTotal").textContent=credit.toLocaleString()+" ฿";
+  document.getElementById("withdrawTotal1").textContent=wd.toLocaleString()+" ฿";
+  document.getElementById("cashRemaining1").textContent=(cash-wd).toLocaleString()+" ฿";
+  renderCharts();
+}
+async function saveEdit(id){
+  const product=document.getElementById("ep_"+id).value,grams=+document.getElementById("eg_"+id).value||0,price=+document.getElementById("epr_"+id).value||0;
+  if(price<=0)return showToast("กรอกราคาให้ถูกต้อง","error");
+  await db.collection("sales").doc(id).update({product,grams,price});editingId=null;showToast("แก้ไขเรียบร้อย");
+}
+async function deleteRow(id){if(await showConfirmModal("ลบรายการขายนี้?",{danger:true})){await db.collection("sales").doc(id).delete();showToast("ลบแล้ว");}}
+function renderWeek(){
+  const names=["อาทิตย์","จันทร์","อังคาร","พุธ","พฤหัสบดี","ศุกร์","เสาร์"];
+  const [y,m,d]=currentWeekMonday.split("-").map(Number),mon=new Date(y,m-1,d),box=document.getElementById("week");box.innerHTML="";
+  let total=0,cash=0,transfer=0,credit=0;
+  for(let i=0;i<7;i++){
+    const dd=new Date(mon);dd.setDate(mon.getDate()+i);const k=dateKey(dd),items=weekSales.filter(x=>x.date===k);
+    const c=items.reduce((a,x)=>a+(+x.cashAmount||0),0),t=items.reduce((a,x)=>a+(+x.transferAmount||0),0),cr=items.reduce((a,x)=>a+(+x.creditAmount||0),0);
+    total+=c+t;cash+=c;transfer+=t;credit+=cr;
+    box.innerHTML+=`<div class="day"><b>${names[dd.getDay()]}</b><span>${dd.getDate()}/${dd.getMonth()+1}</span><strong>${(c+t).toLocaleString()} ฿</strong></div>`;
+  }
+  document.getElementById("weekTotal").textContent=total.toLocaleString()+" ฿";
+  document.getElementById("weekBreakdown").textContent=`💵 สด ${cash.toLocaleString()} ฿ • 📱 โอน ${transfer.toLocaleString()} ฿ • 🪪 เครดิต ${credit.toLocaleString()} ฿`;
+  renderCharts();
+}
+function renderMonth(){
+  const n=daysInMonth(currentMonth),box=document.getElementById("month");box.innerHTML="";
+  let total=0,cash=0,transfer=0,credit=0;
+  for(let i=1;i<=n;i++){
+    const k=`${currentMonth}-${String(i).padStart(2,"0")}`,items=monthSales.filter(x=>x.date===k);
+    const c=items.reduce((a,x)=>a+(+x.cashAmount||0),0),t=items.reduce((a,x)=>a+(+x.transferAmount||0),0),cr=items.reduce((a,x)=>a+(+x.creditAmount||0),0);
+    total+=c+t;cash+=c;transfer+=t;credit+=cr;
+    box.innerHTML+=`<div class="day"><b>วันที่ ${i}</b><strong>${(c+t).toLocaleString()} ฿</strong></div>`;
+  }
+  const mwd=monthWithdrawals.reduce((a,x)=>a+(+x.amount||0),0);
+  document.getElementById("monthTotal").textContent=total.toLocaleString()+" ฿";
+  document.getElementById("monthBreakdown").textContent=`💵 สด ${cash.toLocaleString()} ฿ • 📱 โอน ${transfer.toLocaleString()} ฿ • 🪪 เครดิต ${credit.toLocaleString()} ฿`;
+  document.getElementById("monthWithdrawTotal").textContent=mwd.toLocaleString()+" ฿";
+  document.getElementById("monthNetTotal").textContent=(total-mwd).toLocaleString()+" ฿";
+  const cats=[...new Set(monthWithdrawals.map(x=>x.category||"อื่นๆ"))];
+  document.getElementById("monthWdByCategory").innerHTML=cats.map(cat=>{const its=monthWithdrawals.filter(x=>(x.category||"อื่นๆ")===cat);return `<div class="credit-row"><span class="cname">📂 ${cat}</span><span class="cbal owe">${its.reduce((a,x)=>a+(+x.amount||0),0).toLocaleString()} ฿</span></div>`;}).join("");
+  document.getElementById("monthWdByCategoryEmpty").style.display=monthWithdrawals.length?"none":"block";
+  const pids=[...new Set(monthWithdrawals.map(x=>x.personId))];
+  document.getElementById("monthWdByPerson").innerHTML=pids.map(pid=>{const its=monthWithdrawals.filter(x=>x.personId===pid);return `<div class="credit-row"><span class="cname">👤 ${its[0].personName||"-"}</span><span class="cbal owe">${its.reduce((a,x)=>a+(+x.amount||0),0).toLocaleString()} ฿</span></div>`;}).join("");
+  document.getElementById("monthWdByPersonEmpty").style.display=monthWithdrawals.length?"none":"block";
+  renderCharts();
+}
+
+document.getElementById("salesDatePicker").onchange=e=>{if(e.target.value)listenSalesData(e.target.value);};
+document.getElementById("weekPicker").onchange=e=>{if(e.target.value){const [y,m,d]=e.target.value.split("-").map(Number);listenWeekData(getMondayKey(new Date(y,m-1,d)));}};
+document.getElementById("monthPicker").onchange=e=>{if(e.target.value)listenMonthData(e.target.value);};
+function downloadCsv(list,name){
+  if(!list.length)return showToast("ไม่มีข้อมูล","error");
+  const csv="\uFEFF"+[["วันที่","บิล","เวลา","สินค้า","กรัม","ราคา","ชำระ"],...list.map(x=>[x.date,x.billNo||"-",x.time,x.product,x.grams,x.price,paymentLabel(x)])].map(r=>r.map(v=>`"${String(v).replaceAll('"','""')}"`).join(",")).join("\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.download=`ยอดขาย_${name}.csv`;a.click();
+}
+document.getElementById("export").onclick=()=>downloadCsv(todaySales,selectedDate);
+document.getElementById("exportWeek").onclick=()=>downloadCsv(weekSales,"สัปดาห์_"+currentWeekMonday);
+document.getElementById("exportMonth").onclick=()=>downloadCsv(monthSales,"เดือน_"+currentMonth);
+document.getElementById("clear").onclick=async()=>{if(await showConfirmModal("ล้างรายการขายวันที่เลือก?",{danger:true})){const b=db.batch();todaySales.forEach(x=>b.delete(db.collection("sales").doc(x.id)));await b.commit();showToast("ล้างแล้ว");}};
+
+function listenCreditSystem(){
+  db.collection("customers").onSnapshot(snap=>{creditCustomers=snap.docs.map(d=>({id:d.id,...d.data()}));renderCreditList();});
+  db.collection("sales").where("creditAmount",">",0).onSnapshot(snap=>{creditSales=snap.docs.map(d=>({id:d.id,...d.data()}));renderCreditList();});
+  db.collection("creditPayments").onSnapshot(snap=>{creditPayments=snap.docs.map(d=>({id:d.id,...d.data()}));renderCreditList();});
+}
+document.getElementById("addCustomerBtn2").onclick=async()=>{
+  const inp=document.getElementById("newCustomerName2"),name=inp.value.trim();if(!name)return;
+  await db.collection("customers").doc(uid2()).set({name,createdAt:new Date().toISOString()});inp.value="";showToast("เพิ่มลูกค้าแล้ว");
+};
+function custTotals(cid){const tc=creditSales.filter(x=>x.customerId===cid).reduce((a,x)=>a+(+x.creditAmount||0),0),tp=creditPayments.filter(x=>x.customerId===cid).reduce((a,x)=>a+(+x.amount||0),0);return {tc,tp,bal:tc-tp};}
+async function settleCustomer(id,name){
+  const {bal}=custTotals(id);if(bal<=0)return;
+  const val=await showPromptModal(`ยอดค้างของ ${name}: ${bal.toLocaleString()} ฿`,{title:"รับชำระเครดิต",defaultValue:bal,inputType:"number"});
+  if(!val||+val<=0)return;
+  const now=new Date();
+  await db.collection("creditPayments").doc(uid2()).set({customerId:id,customerName:name,amount:+val,date:dateKey(now),time:now.toLocaleTimeString("th-TH"),createdAt:now.toISOString()});
+  showToast("รับชำระแล้ว");
+}
+function renderCreditList(){
+  const box=document.getElementById("creditList");
+  document.getElementById("creditEmpty").style.display=creditCustomers.length?"none":"block";
+  let owe=0;
+  box.innerHTML=creditCustomers.map(c=>{const {bal}=custTotals(c.id);owe+=Math.max(0,bal);return `<div class="credit-row"><span class="cname">👤 ${escapeHtml(c.name)}</span><span class="cbal ${bal>0?"owe":"clear"}">${bal>0?"ค้าง "+bal.toLocaleString()+" ฿":"ไม่มียอดค้าง"}</span><button class="rowbtn ok" onclick="settleCustomer('${c.id}','${escAttr(c.name)}')">รับชำระ</button></div>`;}).join("");
+  document.getElementById("customerCount").textContent=creditCustomers.length+" คน";
+  document.getElementById("totalOwed").textContent=owe.toLocaleString()+" ฿";
+}
+
+function listenWithdrawPersons(){
+  db.collection("withdrawPersons").onSnapshot(snap=>{
+    withdrawPersons=snap.docs.map(d=>({id:d.id,...d.data()}));
+    document.getElementById("wdPerson").innerHTML='<option value="">-- เลือกคนเบิก --</option>'+withdrawPersons.map(p=>`<option value="${p.id}">${escapeHtml(p.name)}</option>`).join("");
+    document.getElementById("wdPersonChips").innerHTML=withdrawPersons.map(p=>`<span class="badge badge-staff">${escapeHtml(p.name)}</span>`).join("");
+  });
+}
+document.getElementById("addWithdrawPersonBtn").onclick=async()=>{
+  const inp=document.getElementById("newWithdrawPersonName"),name=inp.value.trim();if(!name)return;
+  await db.collection("withdrawPersons").doc(uid2()).set({name,createdAt:new Date().toISOString()});inp.value="";showToast("เพิ่มชื่อแล้ว");
+};
+function listenWithdrawals(dKey){
+  if(withdrawalsUnsub)withdrawalsUnsub();
+  withdrawalsUnsub=db.collection("withdrawals").where("date","==",dKey).onSnapshot(snap=>{
+    todayWithdrawals=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.time||"").localeCompare(a.time||""));
+    const tot=todayWithdrawals.reduce((a,x)=>a+(+x.amount||0),0);
+    document.getElementById("wdTotalToday").textContent=tot.toLocaleString()+" ฿";
+    document.getElementById("wdCountToday").textContent=todayWithdrawals.length+" รายการ";
+    document.getElementById("wdListEmpty").style.display=todayWithdrawals.length?"none":"block";
+    document.getElementById("wdList").innerHTML=todayWithdrawals.map(x=>`<tr><td>${x.time||"-"}</td><td>${escapeHtml(x.personName)}</td><td>${escapeHtml(x.category)}</td><td>${Number(x.amount).toLocaleString()} ฿</td><td>${escapeHtml(x.reason||"-")}</td><td><button class="rowbtn del" onclick="db.collection('withdrawals').doc('${x.id}').delete()">ลบ</button></td></tr>`).join("");
+    render();
+  });
+}
+document.getElementById("saveWithdrawBtn").onclick=async()=>{
+  const pid=document.getElementById("wdPerson").value,amt=+document.getElementById("wdAmount").value||0;
+  if(!pid||amt<=0)return showToast("กรอกข้อมูลให้ครบ","error");
+  const p=withdrawPersons.find(x=>x.id===pid),now=new Date();
+  await db.collection("withdrawals").doc(uid2()).set({personId:pid,personName:p?.name||"-",category:document.getElementById("wdCategory").value,amount:amt,reason:document.getElementById("wdReason").value.trim(),date:selectedDate,time:now.toLocaleTimeString("th-TH"),createdAt:now.toISOString()});
+  document.getElementById("wdAmount").value="";document.getElementById("wdReason").value="";showToast("บันทึกการเบิกเงินแล้ว");
+};
+
+function listenItemWithdrawalsReport(){
+  db.collection("itemWithdrawals").orderBy("createdAt","desc").limit(100).onSnapshot(snap=>{
+    allItemWithdrawals=snap.docs.map(d=>({id:d.id,...d.data()}));
+    const tg=allItemWithdrawals.reduce((a,x)=>a+(+x.grams||0),0),tv=allItemWithdrawals.reduce((a,x)=>a+(+x.refValue||0),0);
+    document.getElementById("itemWdCount").textContent=allItemWithdrawals.length+" ครั้ง";
+    document.getElementById("itemWdGrams").textContent=tg.toLocaleString()+" g";
+    document.getElementById("itemWdValue").textContent=tv.toLocaleString()+" ฿";
+    const map=new Map();
+    allItemWithdrawals.forEach(x=>{const cur=map.get(x.personId)||{name:x.personName,role:x.personRole,count:0,grams:0,val:0};cur.count++;cur.grams+=(+x.grams||0);cur.val+=(+x.refValue||0);map.set(x.personId,cur);});
+    const rank=[...map.values()].sort((a,b)=>(b.val-a.val)||(b.grams-a.grams));
+    document.getElementById("itemWdRankBox").innerHTML=rank.map(r=>`<div class="credit-row"><span class="cname">👤 ${escapeHtml(r.name)} <span class="badge ${r.role==="เจ้าของร้าน"?"badge-owner":"badge-staff"}">${escapeHtml(r.role||"พนักงาน")}</span></span><span class="cbal">${r.count} ครั้ง • ${r.grams} g • ${r.val.toLocaleString()} ฿</span></div>`).join("");
+    document.getElementById("itemWdEmpty").style.display=allItemWithdrawals.length?"none":"block";
+    document.getElementById("itemWdList").innerHTML=allItemWithdrawals.map(x=>`<tr><td>${x.date||""} ${x.time||""}</td><td>${escapeHtml(x.personName)}</td><td>${escapeHtml(x.itemName)}</td><td>${x.grams||"-"}</td><td>${Number(x.refValue||0).toLocaleString()}฿</td><td>${escapeHtml(x.withdrawType||"-")}</td><td><button class="rowbtn del" onclick="deleteItemWdReport('${x.id}')">ลบ</button></td></tr>`).join("");
+  });
+}
+async function deleteItemWdReport(id){if(await showConfirmModal("ลบรายการเบิกของนี้?",{danger:true}))await db.collection("itemWithdrawals").doc(id).delete();}
+
+function startApp(){
+  document.getElementById("salesDatePicker").value=today;listenSalesData(today);
+  document.getElementById("weekPicker").value=today;listenWeekData(getMondayKey());
+  document.getElementById("monthPicker").value=currentMonth;listenMonthData(currentMonth);
+  listenCreditSystem();listenWithdrawPersons();listenItemWithdrawalsReport();setChartMode("week");
+}
+initAuthGate();
+</script>
+</body>
+</html>
